@@ -1,3 +1,7 @@
+import Credential from './Credential';
+import Activity from './Activity';
+import Leisure from './Leisure';
+import Bookshelf from './Bookshelf';
 import Image from 'next/image';
 import { about } from '@/data/about';
 import { hero } from '@/data/hero';
@@ -16,30 +20,60 @@ function Links({ items }: { items: { href: string; label: string }[] }) {
   );
 }
 export default function About() {
-  const { publication, education, experience, pastimes, certifications } =
-    about;
+  const { publication, education, experience, certifications } = about;
   return (
     <>
       <section id="research">
+        <small>03 / Research</small>
         <h2>
-          Published research<span>.</span>
+          From question to <em>paper.</em>
         </h2>
         <div className="paper">
-          <small>IEEE Xplore · ICICNCT 2025</small>
-          <h3>{publication.title}</h3>
-          <p>{publication.venue}</p>
-          <Links items={publication.links} />
+          <div>
+            <small>IEEE Xplore · ICICNCT 2025</small>
+            <h3>Can readers check a claim in their own language?</h3>
+            <p>
+              With FakeBuster, I explored how a language model can explain a
+              verdict while showing the web passages behind it. Readers can
+              follow the evidence in English, Hindi, Telugu or Tamil.
+            </p>
+            <Links items={publication.links} />
+          </div>
+          <a href={publication.links[0].href} className="journal">
+            <b>ICICNCT　/　2025</b>
+            <strong>{publication.title}</strong>
+            <span>{publication.venue}</span>
+            <ArrowUpRight />
+          </a>
         </div>
       </section>
-      <section id="experience">
+      <section id="journey">
+        <small>04 / Journey</small>
         <h2>
-          Experience & education<span>.</span>
+          Along the <em>way.</em>
         </h2>
         <div className="timeline">
-          <div>
-            <small>Jan – Mar 2025 · Remote</small>
-            <h3>{experience.role} Intern</h3>
-            <strong>{experience.company}</strong>
+          <details>
+            <summary>
+              <small>May 2026</small>
+              <h3>Graduated in computer science</h3>
+            </summary>
+            <p>{education.degree} · CGPA 8.69 / 10</p>
+          </details>
+          <details>
+            <summary>
+              <small>2025</small>
+              <h3>Published research on FakeBuster</h3>
+            </summary>
+            <Links items={publication.links} />
+          </details>
+          <details open>
+            <summary>
+              <Image width={44} height={44} src={experience.logo} alt="" />
+              <small>Jan – Mar 2025 · Remote</small>
+              <h3>{experience.role} Intern</h3>
+              <strong>{experience.company}</strong>
+            </summary>
             <p>
               In my third year, I built MERN apps at Innomatics. I managed form
               state, API calls and errors in React, and built REST APIs with
@@ -52,74 +86,43 @@ export default function About() {
               production builds to Vercel.
             </p>
             <Links items={experience.links} />
-          </div>
-          <div>
-            <small>{education.dates}</small>
-            <h3>{education.degree}</h3>
-            <strong>{education.college}</strong>
+          </details>
+          <details open>
+            <summary>
+              <Image width={44} height={44} src={education.logo} alt="" />
+              <small>{education.dates}</small>
+              <h3>{education.degree}</h3>
+              <strong>{education.college}</strong>
+            </summary>
             <p>
               Four years at Vardhaman took me from the basics of programming to
               deep learning and natural language processing labs. Between
               classes and project deadlines, there was always something
               happening on campus, from coding clubs to cultural events.
             </p>
-            <p>CGPA 8.69 / 10</p>
+
             <Links items={education.links} />
-          </div>
+          </details>
         </div>
         <Skills />
-        <div className="practice">
-          <strong>400+ problems solved on LeetCode</strong>
-          <Links
-            items={[
-              {
-                label: 'LeetCode',
-                href: 'https://leetcode.com/u/Shivani_Toorpu/',
-              },
-              {
-                label: 'CodeChef',
-                href: 'https://www.codechef.com/users/shivani_toorpu',
-              },
-              {
-                label: 'HackerRank',
-                href: 'https://www.hackerrank.com/profile/Toorpu_Shivani',
-              },
-            ]}
-          />
+        <div className="credentials">
+          <h3>Certifications</h3>
+          <ul>
+            {certifications.map((certificate) => (
+              <Credential key={certificate.href} {...certificate} />
+            ))}
+          </ul>
         </div>
-        <details>
-          <summary>Certifications</summary>
-          {certifications.map((c) => (
-            <p key={c}>{c}</p>
-          ))}
-        </details>
       </section>
+      <Activity />
       <section id="beyond">
+        <small>06 / Off the clock</small>
         <h2>
-          Beyond code<span>.</span>
+          Beyond <em>code.</em>
         </h2>
         <div className="bento">
-          {pastimes.map(({ kind, title, src }) => (
-            <figure key={kind} className={kind.toLowerCase()}>
-              <Image alt="" src={src} width={280} height={370} />
-              <figcaption>
-                <small>
-                  {kind === 'Book'
-                    ? 'On my bookshelf'
-                    : kind === 'Series'
-                      ? 'On screen'
-                      : 'Game of choice'}
-                </small>
-                <h3>{title}</h3>
-              </figcaption>
-            </figure>
-          ))}
-          <div className="city">
-            <small>Home base</small>
-            <h3>Hyderabad</h3>
-            <span>17.39° N　78.49° E</span>
-            <div className="pin" />
-          </div>
+          <Bookshelf />
+          <Leisure />
           <blockquote>
             <small>A reminder</small>
             <p>
@@ -136,8 +139,9 @@ export function Introduction() {
   return (
     <section id="about" className="bio">
       <div>
+        <small>01 / About me</small>
         <h2>
-          About me<span>.</span>
+          My corner of the <em>universe.</em>
         </h2>
         <p>
           I graduated in May 2026 with a B.Tech in Computer Science and
@@ -146,17 +150,23 @@ export function Introduction() {
           Research Labs.
         </p>
         <p>
-          I like questions that start small. What happens if two patients book
-          the same slot? How do you find one function in an unfamiliar codebase?
-          Those questions became HealthBook and my GitHub repository assistant.
+          I keep a journal for the same reason I love a good mystery. Writing
+          things down helps me spot details I missed the first time around. On
+          quieter evenings, you’ll usually find me with a book or a Sudoku
+          puzzle.
         </p>
       </div>
-      <Image
-        src={hero.photo}
-        alt="Illustrated portrait of Shivani Toorpu"
-        width={360}
-        height={360}
-      />
+      <div className="portrait">
+        <i aria-hidden="true">
+          ✦<span>✧</span>
+        </i>
+        <Image
+          src={hero.photo}
+          alt="Illustrated portrait of Shivani Toorpu"
+          width={360}
+          height={360}
+        />
+      </div>
     </section>
   );
 }

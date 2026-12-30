@@ -29,6 +29,7 @@ function galaxy() {
   return disc;
 }
 export default function Space() {
+  const planets = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = sky.current!,
@@ -36,13 +37,28 @@ export default function Space() {
     if (!ctx) return;
     const disc = galaxy(),
       reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const stars = Array.from({ length: 520 }, () => ({
+    const stars = Array.from({ length: 380 }, () => ({
       x: Math.random(),
       y: Math.random(),
       z: Math.random(),
       phase: Math.random() * 6.28,
     }));
-    const orbit = document.querySelector<HTMLElement>('.orbit');
+    // Sample across the entire document, keeping neighboring planets apart.
+    const field = planets.current!;
+    const count = field.children.length;
+    let index = 0;
+    for (const planet of field.children as HTMLCollectionOf<HTMLElement>) {
+      planet.style.top =
+        ((index + 0.12 + Math.random() * 0.73) * 100) / count + '%';
+      index++;
+      planet.style.left =
+        (Math.random() < 0.5 ? 4 + Math.random() * 8 : 88 + Math.random() * 8) +
+        '%';
+      planet.style.width = 17 + Math.random() * 12 + 'vmin';
+      planet.style.filter =
+        'hue-rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+      planet.style.animationDelay = -Math.random() * 10 + 's';
+    }
     let w = 0,
       h = 0,
       mx = -500,
@@ -140,32 +156,71 @@ export default function Space() {
       cancelAnimationFrame(frame);
       last = -100;
       draw(performance.now());
+      progress();
     }
     function move(e: PointerEvent) {
       if (reduce.matches) return;
       mx = e.clientX;
       my = e.clientY;
-      if (orbit && scrollY < h)
-        orbit.style.translate =
-          (mx / w - 0.5) * 32 + 'px ' + (my / h - 0.5) * 26 + 'px';
+      field.style.translate =
+        (mx / w - 0.5) * 24 + 'px ' + (my / h - 0.5) * 18 + 'px';
     }
-    function comet(e: PointerEvent) {
+    function shoot(e: PointerEvent) {
       bx = e.clientX;
       by = e.clientY;
       burst = performance.now();
+      move(e);
     }
+    const comet = document.querySelector<HTMLElement>('.scroll-comet')!;
+    function progress() {
+      const p = Math.min(
+        1,
+        Math.max(
+          0,
+          scrollY / Math.max(1, document.documentElement.scrollHeight - h)
+        )
+      );
+      comet.style.transform =
+        'translate3d(' +
+        ((1 - p) * (w - 48) + 24) +
+        'px,' +
+        (24 + p * (h - 48)) +
+        'px,0) rotate(' +
+        -Math.atan2(h - 48, w - 48) +
+        'rad)';
+    }
+    const observer = new ResizeObserver(progress);
+    observer.observe(document.body);
     resize();
+    progress();
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', move);
-    window.addEventListener('pointerdown', comet);
+    window.addEventListener('pointerdown', shoot);
+    window.addEventListener('scroll', progress, { passive: true });
     reduce.addEventListener('change', resize);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerdown', comet);
+      window.removeEventListener('pointerdown', shoot);
+      observer.disconnect();
+      window.removeEventListener('scroll', progress);
       reduce.removeEventListener('change', resize);
     };
   }, []);
-  return <canvas ref={sky} className="sky" aria-hidden="true" />;
+  return (
+    <>
+      <div aria-hidden="true" className="scroll-comet" />
+      <canvas ref={sky} className="sky" aria-hidden="true" />
+      <div className="planet-layer" aria-hidden="true">
+        <div ref={planets}>
+          {Array.from({ length: 9 }, (_, i) => (
+            <div key={i} className="orbit">
+              <div className="planet">{i % 2 === 0 && <i />}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
 }

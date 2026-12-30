@@ -18,7 +18,6 @@ import {
   SiPython,
   SiReact,
   SiRedis,
-  SiSharp,
   SiSwagger,
   SiTailwindcss,
   SiTypescript,
@@ -32,7 +31,6 @@ export const skillGroups: { title: string; skills: Skill[] }[] = [
     title: 'Languages',
     skills: [
       { name: 'Python', icon: SiPython },
-      { name: 'C#', icon: SiSharp },
       { name: 'Java', icon: FaJava },
       { name: 'C++', icon: SiCplusplus },
       { name: 'JavaScript', icon: SiJavascript },
