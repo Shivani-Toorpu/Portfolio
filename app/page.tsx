@@ -1,42 +1,38 @@
-import About from '@/components/About';
-import Hero from '@/components/Hero';
 import Navbar from '@/components/Navbar';
+import Hero from '@/components/Hero';
 import Projects from '@/components/Projects';
-import SectionWrapper from '@/components/SectionWrapper';
-import Skills from '@/components/Skills';
-
-const placeholders = [{ id: 'contact', title: 'Contact' }];
-
+import Space from '@/components/Space';
+import About, { Introduction } from '@/components/About';
+import Contact from '@/components/Contact';
+import { ArrowUp } from 'lucide-react';
 export default function Home() {
   return (
     <>
+      <Space />
       <Navbar />
-      <main className="py-3">
-        <SectionWrapper id="home">
-          <Hero />
-        </SectionWrapper>
-
-        <SectionWrapper id="about">
-          <About />
-        </SectionWrapper>
-
-        <SectionWrapper id="skills">
-          <Skills />
-        </SectionWrapper>
-
-        <SectionWrapper id="projects">
+      <main>
+        <Hero />
+        <div className="wrap">
+          <Introduction />
           <Projects />
-        </SectionWrapper>
-
-        {placeholders.map(({ id, title }) => (
-          <SectionWrapper key={id} id={id} className="min-h-[60vh]">
-            <h2 className="text-2xl font-semibold text-ink">{title}</h2>
-            <p className="mt-2 text-muted">
-              Placeholder. This section is built in a later phase.
-            </p>
-          </SectionWrapper>
-        ))}
+          <About />
+          <section id="contact">
+            <Contact
+              mailEnabled={Boolean(
+                process.env.GMAIL_USER &&
+                process.env.GMAIL_APP_PASSWORD &&
+                process.env.CONTACT_TO
+              )}
+            />
+          </section>
+        </div>
       </main>
+      <footer className="wrap">
+        © 2026 Shivani Toorpu
+        <a href="#home">
+          Back to top <ArrowUp size={15} />
+        </a>
+      </footer>
     </>
   );
 }

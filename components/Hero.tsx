@@ -1,78 +1,58 @@
-import { Fragment } from 'react';
-import Image from 'next/image';
-import { ButtonLink } from '@/components/Button';
-import Marquee from '@/components/Marquee';
+import { ArrowDown, ArrowUpRight, Mail, Mouse } from 'lucide-react';
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { contact } from '@/data/contact';
 import { hero } from '@/data/hero';
-
-function Highlighted({ text }: { text: string }) {
-  const parts = text.split(/(\[\[.*?\]\])/g);
-  return (
-    <>
-      {parts.map((part, i) => (
-        <Fragment key={i}>
-          {part.startsWith('[[') ? (
-            <span className="hl">{part.slice(2, -2)}</span>
-          ) : (
-            part
-          )}
-        </Fragment>
-      ))}
-    </>
-  );
-}
-
 export default function Hero() {
   return (
-    <div>
-      <Marquee text={hero.marquee} />
-
-      <div className="mt-8 grid items-center gap-10 md:grid-cols-[1.2fr_1fr]">
-        <div>
-          <h1 className="text-ink text-3xl font-bold tracking-tight sm:text-4xl">
-            Hello! I&apos;m {hero.name}, a <span className="hl">developer</span>{' '}
-            based in {hero.location}.
+    <section id="home">
+      <div className="wrap stage">
+        <div className="orbit" aria-hidden="true">
+          <div className="planet">
+            <i />
+          </div>
+          <b />
+          <em />
+        </div>
+        <div className="intro">
+          <div className="available">
+            <i />
+            Available for work
+          </div>
+          <h1>
+            Hi, I’m
+            <br />
+            <span>{hero.name}</span>
           </h1>
-
-          <div className="text-body mt-6 space-y-4 leading-relaxed">
-            {hero.bio.map((paragraph) => (
-              <p key={paragraph}>
-                <Highlighted text={paragraph} />
-              </p>
-            ))}
-            <p>
-              {hero.closing}{' '}
-              <a href="#contact" className="hl font-medium underline">
-                Hire me?
+          <p>
+            I’m a <strong>computer science graduate</strong> based in Hyderabad,
+            India. I’m looking for my first full-time software engineering role.
+          </p>
+          <div className="actions">
+            <a className="btn primary" href="#work">
+              Explore work <ArrowDown size={18} />
+            </a>
+            <a className="btn" href="#contact">
+              Get in touch <ArrowUpRight size={18} />
+            </a>
+          </div>
+          <div className="socials">
+            {contact.socials.map(({ label, href }) => (
+              <a key={label} aria-label={label} href={href}>
+                {label === 'Email' ? (
+                  <Mail size={21} />
+                ) : label === 'GitHub' ? (
+                  <FaGithub />
+                ) : (
+                  <FaLinkedinIn />
+                )}
               </a>
-            </p>
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href={hero.links.linkedin}>View LinkedIn</ButtonLink>
-            <ButtonLink href={hero.links.github} variant="secondary">
-              View GitHub
-            </ButtonLink>
-            <ButtonLink
-              href={hero.links.resume}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Resume
-            </ButtonLink>
+            ))}
           </div>
         </div>
-
-        <div className="rounded-card bg-surface relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden md:max-w-none">
-          <Image
-            src={hero.photo}
-            alt={hero.photoAlt}
-            fill
-            priority
-            sizes="(min-width: 768px) 40vw, 90vw"
-            className="object-cover"
-          />
-        </div>
+        <a href="#about" className="scroll">
+          <Mouse size={18} /> Scroll to explore
+        </a>
       </div>
-    </div>
+    </section>
   );
 }

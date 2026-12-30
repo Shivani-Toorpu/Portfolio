@@ -1,19 +1,24 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
-import { Inter } from 'next/font/google';
+import { Toaster } from 'sonner';
+
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-
 export const metadata: Metadata = {
-  title: 'Portfolio',
-  description: 'Personal portfolio website',
+  title: 'Shivani Toorpu · Computer Science Graduate',
+  description:
+    'May 2026 CSE graduate in Hyderabad seeking entry-level software engineering roles. I build web applications, REST APIs and AI tools. Explore my projects and research on multilingual claim verification.',
 };
-
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="antialiased">{children}</body>
+    <html lang="en">
+      <body className="antialiased">
+        {children}
+        <Toaster theme="dark" />
+      </body>
     </html>
   );
 }

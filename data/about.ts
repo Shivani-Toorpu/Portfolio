@@ -1,6 +1,6 @@
 export const about = {
   experience: {
-    role: 'Full Stack Developer',
+    role: 'Full-Stack Developer',
     company: 'Innomatics Research Labs',
     type: 'Internship',
     dates: 'Jan 2025 – Mar 2025 · 3 mos',
@@ -13,7 +13,7 @@ export const about = {
       },
       {
         label: 'Certificate',
-        href: 'https://drive.google.com/file/d/18r7exJuFlw8jTDfot1T0-O84j-O0MgUj/view?usp=sharing',
+        href: 'https://drive.google.com/file/d/1h46dm7PRz0hpLG7Nb0OpWoO6jjkHtEWF/view?usp=sharing',
       },
       {
         label: 'GitHub',
@@ -25,7 +25,7 @@ export const about = {
   education: {
     college: 'Vardhaman College of Engineering (VCE)',
     degree: 'Bachelor of Technology, CSE (AI & ML)',
-    dates: 'Jan 2022 – May 2026',
+    dates: 'Nov 2022 – May 2026',
     logo: '/images/vardhaman_logo.png',
     links: [{ label: 'Webpage', href: 'https://vardhaman.org/' }],
   },
@@ -52,30 +52,25 @@ export const about = {
     ],
   },
 
-  passtime: [
+  pastimes: [
     { kind: 'Book', title: 'Do Epic Shit', src: '/images/book.jpg' },
     {
       kind: 'Series',
       title: 'The Gentlemen: Season 2',
       src: '/images/series.jpg',
     },
-    { kind: 'Game', title: 'Grand Theft Auto III', src: '/images/GTA3.jpg' },
+    {
+      kind: 'Game',
+      title: 'Grand Theft Auto: Vice City',
+      src: '/images/vice-city.jpg',
+    },
   ],
 
-  quote: {
-    text: "The magic you're looking for is in the work you're avoiding.",
-    author: 'Dipen Parmar',
-  },
-
-  // TODO: replace the [bracketed] placeholders below with your real content
-  learning: ['[Topic or tool 1]', '[Topic or tool 2]', '[Topic or tool 3]'],
-  languages: ['English', 'Telugu', 'Hindi'], // TODO: confirm these
-  location: 'Hyderabad, India',
   certifications: [
-  'AWS Academy Graduate: Cloud Foundations',
-  'Oracle Cloud Infrastructure AI Foundations Associate',
-  'Salesforce Certified Agentforce Specialist',
-  'Foundational C# with Microsoft (freeCodeCamp)',
-  'HackerRank: Problem-Solving (Intermediate)',
-]
+    'AWS Academy Graduate: Cloud Foundations',
+    'Oracle Cloud Infrastructure AI Foundations Associate',
+    'Salesforce Certified Agentforce Specialist',
+    'Foundational C# with Microsoft (freeCodeCamp)',
+    'HackerRank: Problem-Solving (Intermediate)',
+  ],
 };

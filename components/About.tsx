@@ -1,184 +1,162 @@
 import Image from 'next/image';
-import type { ReactNode } from 'react';
-import Card from '@/components/Card';
 import { about } from '@/data/about';
-
-type LinkItem = { label: string; href: string };
-
-function CardTitle({ children }: { children: ReactNode }) {
+import { hero } from '@/data/hero';
+import { ArrowUpRight } from 'lucide-react';
+import Skills from './Skills';
+function Links({ items }: { items: { href: string; label: string }[] }) {
   return (
-    <h3 className="text-ink text-sm font-semibold tracking-wide uppercase">
-      {children}
-    </h3>
-  );
-}
-
-function Logo({ src, alt }: { src: string; alt: string }) {
-  return (
-    <div className="bg-surface relative h-11 w-11 shrink-0 overflow-hidden rounded-lg">
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes="44px"
-        className="object-contain p-1"
-      />
-    </div>
-  );
-}
-
-function LinkButtons({ links }: { links: readonly LinkItem[] }) {
-  return (
-    <div className="mt-4 flex flex-wrap gap-2">
-      {links.map(({ label, href }) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="border-line text-ink hover:bg-surface focus-visible:outline-ink rounded-lg border bg-white px-3 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          {label}
+    <div className="links">
+      {items.map((l) => (
+        <a key={l.label} href={l.href} target="_blank" rel="noopener">
+          {l.label}
+          <ArrowUpRight size={15} />
         </a>
       ))}
     </div>
   );
 }
-
-function BulletList({ items }: { items: readonly string[] }) {
-  return (
-    <ul className="text-body mt-3 space-y-1.5 text-sm">
-      {items.map((item) => (
-        <li key={item} className="flex gap-2">
-          <span aria-hidden="true" className="text-muted">
-            –
-          </span>
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export default function About() {
-  const { experience, education, publication, passtime, quote } = about;
-
+  const { publication, education, experience, pastimes, certifications } =
+    about;
   return (
-    <div>
-      <h2 className="sr-only">About Me</h2>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* Column 1: Experience + Publication */}
-        <div className="flex flex-col gap-4">
-          <Card>
-            <CardTitle>Experience</CardTitle>
-            <div className="mt-4 flex gap-3">
-              <Logo src={experience.logo} alt={`${experience.company} logo`} />
-              <div className="text-sm">
-                <p className="text-ink font-semibold">{experience.role}</p>
-                <p className="text-body">
-                  {experience.company} · {experience.type}
-                </p>
-                <p className="text-muted">{experience.dates}</p>
-                <p className="text-muted">{experience.location}</p>
-              </div>
-            </div>
-            <LinkButtons links={experience.links} />
-          </Card>
-
-          <Card className="flex-1">
-            <CardTitle>Publication</CardTitle>
-            <p className="text-ink mt-4 text-sm font-semibold">
-              {publication.title}
-            </p>
-            <p className="text-muted mt-2 text-xs">{publication.venue}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {publication.badges.map((badge) => (
-                <span
-                  key={badge}
-                  className="bg-highlight text-ink rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-                >
-                  {badge}
-                </span>
-              ))}
-            </div>
-            <LinkButtons links={publication.links} />
-          </Card>
+    <>
+      <section id="research">
+        <h2>
+          Published research<span>.</span>
+        </h2>
+        <div className="paper">
+          <small>IEEE Xplore · ICICNCT 2025</small>
+          <h3>{publication.title}</h3>
+          <p>{publication.venue}</p>
+          <Links items={publication.links} />
         </div>
-
-        {/* Column 2: Education + extra cards */}
-        <div className="flex flex-col gap-4">
-          <Card>
-            <CardTitle>Education</CardTitle>
-            <div className="mt-4 flex gap-3">
-              <Logo src={education.logo} alt={`${education.college} logo`} />
-              <div className="text-sm">
-                <p className="text-ink font-semibold">{education.college}</p>
-                <p className="text-body">{education.degree}</p>
-                <p className="text-muted">{education.dates}</p>
-              </div>
-            </div>
-            <LinkButtons links={education.links} />
-          </Card>
-
-          <div className="grid flex-1 grid-cols-2 gap-4">
-            <div className="flex flex-col gap-4">
-              <Card className="flex-1 !p-4">
-                <CardTitle>Languages</CardTitle>
-                <BulletList items={about.languages} />
-              </Card>
-              <Card className="flex-1 !p-4">
-                <CardTitle>Location</CardTitle>
-                <p className="text-body mt-3 text-sm">{about.location}</p>
-              </Card>
-            </div>
-            <Card className="!p-4">
-              <CardTitle>Currently learning</CardTitle>
-              <BulletList items={about.learning} />
-            </Card>
+      </section>
+      <section id="experience">
+        <h2>
+          Experience & education<span>.</span>
+        </h2>
+        <div className="timeline">
+          <div>
+            <small>Jan – Mar 2025 · Remote</small>
+            <h3>{experience.role} Intern</h3>
+            <strong>{experience.company}</strong>
+            <p>
+              In my third year, I built MERN apps at Innomatics. I managed form
+              state, API calls and errors in React, and built REST APIs with
+              Node.js, Express and MongoDB. I used JWT authentication to protect
+              user sessions.
+            </p>
+            <p>
+              I worked with teammates on GitHub, reviewed code and documented
+              the apps. I also fixed bugs, improved performance and deployed
+              production builds to Vercel.
+            </p>
+            <Links items={experience.links} />
+          </div>
+          <div>
+            <small>{education.dates}</small>
+            <h3>{education.degree}</h3>
+            <strong>{education.college}</strong>
+            <p>
+              Four years at Vardhaman took me from the basics of programming to
+              deep learning and natural language processing labs. Between
+              classes and project deadlines, there was always something
+              happening on campus, from coding clubs to cultural events.
+            </p>
+            <p>CGPA 8.69 / 10</p>
+            <Links items={education.links} />
           </div>
         </div>
-
-        {/* Column 3: Pass-time + Certifications + Quote */}
-        <div className="flex flex-col gap-4">
-          <Card>
-            <CardTitle>Pass-time</CardTitle>
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              {passtime.map(({ kind, title, src }) => (
-                <figure key={title}>
-                  <div className="bg-surface relative aspect-[2/3] overflow-hidden rounded-lg">
-                    <Image
-                      src={src}
-                      alt={`${kind}: ${title}`}
-                      title={title}
-                      fill
-                      sizes="(min-width: 1024px) 10vw, 30vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <figcaption className="text-muted mt-1.5 text-[11px] leading-tight">
-                    {title}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </Card>
-
-          <Card className="flex-1">
-            <CardTitle>Certifications</CardTitle>
-            <BulletList items={about.certifications} />
-          </Card>
-
-          <Card className="bg-surface">
-            <blockquote className="text-body text-sm italic">
-              &ldquo;{quote.text}&rdquo;
-              <footer className="text-muted mt-2 text-xs not-italic">
-                — {quote.author}
-              </footer>
-            </blockquote>
-          </Card>
+        <Skills />
+        <div className="practice">
+          <strong>400+ problems solved on LeetCode</strong>
+          <Links
+            items={[
+              {
+                label: 'LeetCode',
+                href: 'https://leetcode.com/u/Shivani_Toorpu/',
+              },
+              {
+                label: 'CodeChef',
+                href: 'https://www.codechef.com/users/shivani_toorpu',
+              },
+              {
+                label: 'HackerRank',
+                href: 'https://www.hackerrank.com/profile/Toorpu_Shivani',
+              },
+            ]}
+          />
         </div>
+        <details>
+          <summary>Certifications</summary>
+          {certifications.map((c) => (
+            <p key={c}>{c}</p>
+          ))}
+        </details>
+      </section>
+      <section id="beyond">
+        <h2>
+          Beyond code<span>.</span>
+        </h2>
+        <div className="bento">
+          {pastimes.map(({ kind, title, src }) => (
+            <figure key={kind} className={kind.toLowerCase()}>
+              <Image alt="" src={src} width={280} height={370} />
+              <figcaption>
+                <small>
+                  {kind === 'Book'
+                    ? 'On my bookshelf'
+                    : kind === 'Series'
+                      ? 'On screen'
+                      : 'Game of choice'}
+                </small>
+                <h3>{title}</h3>
+              </figcaption>
+            </figure>
+          ))}
+          <div className="city">
+            <small>Home base</small>
+            <h3>Hyderabad</h3>
+            <span>17.39° N　78.49° E</span>
+            <div className="pin" />
+          </div>
+          <blockquote>
+            <small>A reminder</small>
+            <p>
+              “The magic you’re looking for is in the work you’re avoiding.”
+            </p>
+            <cite>Dipen Parmar</cite>
+          </blockquote>
+        </div>
+      </section>
+    </>
+  );
+}
+export function Introduction() {
+  return (
+    <section id="about" className="bio">
+      <div>
+        <h2>
+          About me<span>.</span>
+        </h2>
+        <p>
+          I graduated in May 2026 with a B.Tech in Computer Science and
+          Engineering, specialising in AI and machine learning. In my third
+          year, I got my first taste of full-stack development at Innomatics
+          Research Labs.
+        </p>
+        <p>
+          I like questions that start small. What happens if two patients book
+          the same slot? How do you find one function in an unfamiliar codebase?
+          Those questions became HealthBook and my GitHub repository assistant.
+        </p>
       </div>
-    </div>
+      <Image
+        src={hero.photo}
+        alt="Illustrated portrait of Shivani Toorpu"
+        width={360}
+        height={360}
+      />
+    </section>
   );
 }
