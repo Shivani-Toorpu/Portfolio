@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { watchBorders } from './borderStar';
+import { drawComet, starLight } from './celestial';
 
 // Cache spiral dust once rather than generating thousands of points per frame.
 function galaxy() {
@@ -29,14 +30,19 @@ function galaxy() {
   }
   return disc;
 }
+
 export default function Space() {
   const sky = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = sky.current!,
-      ctx = canvas.getContext('2d');
+      ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
     const disc = galaxy(),
+      light = starLight(),
       reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const cloud = new Image();
+    cloud.decoding = 'async';
+    cloud.src = '/deep-dust.webp';
     const tau = 2 * Math.PI;
     // Keep the same sky through scrolling, resizing and every full turn.
     const phase = Math.random() * tau;
@@ -44,7 +50,7 @@ export default function Space() {
       longitude: phase + ((i + Math.random() * 0.65) * tau) / 10,
       latitude: Math.asin(Math.random() - 0.5),
       tilt: (Math.random() - 0.5) * 1.6,
-      scale: 0.64 + Math.random() * 0.42,
+      scale: 0.78 + Math.random() * 0.47,
       opacity: 0.22 + Math.random() * 0.2,
     }));
     const stars = Array.from({ length: 3100 }, () => ({
@@ -53,7 +59,15 @@ export default function Space() {
       z: Math.random(),
       phase: Math.random() * 6.28,
     }));
-    let w = 0,
+    let scrollFraction = 0,
+      visualScroll = scrollY,
+      velocity = 0,
+      density = 1,
+      slowFrames = 0,
+      speed = 0,
+      scrollTime = 0,
+      lastY = 0,
+      w = 0,
       h = 0,
       mx = -500,
       my = -500,
@@ -70,25 +84,70 @@ export default function Space() {
     // A horizontal field of view of 72 degrees makes five swipes a full turn.
     const view = tau / 5;
     const halfWidth = Math.tan(view / 2);
+    const wrap = (angle: number) => angle - tau * Math.round(angle / tau);
+    function sizeBuffer() {
+      const d =
+        Math.min(devicePixelRatio, 2, Math.sqrt(2800000 / (w * h))) * density;
+      canvas.width = Math.round(w * d);
+      canvas.height = Math.round(h * d);
+      ctx!.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+    }
     const draw = (now: number) => {
       const still = reduce.matches;
       if (!still) frame = requestAnimationFrame(draw);
-      const moving = Math.abs(target - yaw) > 0.0001;
-      if (!still && !moving && now - last < 32) return;
+      const moving =
+        Math.abs(target - yaw) > 0.0001 || Math.abs(scrollY - visualScroll) > 1;
+      if (!still && !moving && speed < 0.1 && now - last < 32) return;
+      const dt = Math.min(80, now - last);
+      // Reduce fill cost after sustained dropped frames, never after a single hitch.
+      if (!still && density > 0.65) {
+        slowFrames = dt > 44 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+        if (slowFrames >= 12) {
+          density *= 0.8;
+          slowFrames = 0;
+          sizeBuffer();
+        }
+      }
+      if (!still && !drag && Math.abs(velocity) > 0.00001) {
+        target += velocity * dt;
+        velocity *= Math.exp(-dt / 180);
+      }
+      // Ease only the scenery. The document, anchors and keyboard retain native scrolling.
+      visualScroll += (scrollY - visualScroll) * (1 - Math.exp(-dt / 105));
+      speed *= Math.exp(-dt / 180);
       yaw =
         moving && !still
           ? yaw + (target - yaw) * (1 - Math.exp(-(now - last) / 70))
           : target;
       last = now;
       const t = still ? 0 : now,
-        scroll = still ? 0 : scrollY;
-      ctx.clearRect(0, 0, w, h);
+        scroll = still ? 0 : visualScroll;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#050611';
+      ctx.fillRect(0, 0, w, h);
       const drift = mx < 0 || still ? 0 : mx / w - 0.5;
       const heading = yaw + scroll * 0.00015 - drift * 0.014;
       const pitch = Math.sin(scroll * 0.00055) * 0.26;
       const focal = w / (2 * halfWidth);
       const vertical = h / (2 * halfWidth);
-      const wrap = (angle: number) => angle - tau * Math.round(angle / tau);
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      if (cloud.naturalWidth) {
+        const size = Math.min(w * 2.8, Math.max(w, h) * 1.26);
+        ctx.globalAlpha = 0.27;
+        for (let i = 0; i < 5; i++) {
+          const offset = wrap(i * view - heading) / view;
+          if (Math.abs(offset) > 0.5 + size / (2 * w)) continue;
+          ctx.drawImage(
+            cloud,
+            w * (0.5 + offset) - size / 2,
+            h * (0.45 + 0.37 * Math.sin(2 * i) - pitch) - size / 2,
+            size,
+            size
+          );
+        }
+      }
+      ctx.restore();
       for (const galaxy of galaxies) {
         const angle = wrap(galaxy.longitude - heading);
         if (Math.abs(angle) > 1.05) continue;
@@ -107,8 +166,10 @@ export default function Space() {
         ctx.restore();
       }
       for (const s of stars) {
-        const angle = wrap(s.longitude - heading);
-        const latitude = s.latitude - pitch;
+        const angle = wrap(
+          s.longitude - heading + s.z * (drift * 0.022 - scroll * 0.000065)
+        );
+        const latitude = s.latitude - pitch * (0.85 + s.z * 0.45);
         if (Math.abs(angle) > view / 2 + 0.01 || Math.abs(latitude) > 0.65)
           continue;
         const x = w / 2 + focal * Math.tan(angle),
@@ -120,6 +181,16 @@ export default function Space() {
           1,
           0.42 + Math.sin(s.phase + t * 0.001) * 0.22 + near
         );
+        if (s.z > 0.972) {
+          const diameter = (s.z - 0.97) * 660 + 9;
+          ctx.drawImage(
+            light,
+            x - diameter / 2,
+            y - diameter / 2,
+            diameter,
+            diameter
+          );
+        }
         ctx.fillStyle = s.z > 0.7 ? '#fff' : '#b7bcff';
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -133,13 +204,24 @@ export default function Space() {
         }
       }
       if (still) return;
+      drawComet(
+        ctx,
+        light,
+        24 + (w - 48) * (1 - scrollFraction),
+        24 + (h - 48) * scrollFraction,
+        -Math.atan2(h - 48, w - 48),
+        Math.min(205, w * 0.26) * (1 + speed * 0.7),
+        t,
+        0.94
+      );
       const age = (t - burst) / 1300;
-      const cycle = (t + 600) / 6800;
+      const cycle = (t + 600) / 7900;
       if (previousCycle !== Math.floor(cycle)) {
         previousCycle = Math.floor(cycle);
         cycleYaw = yaw;
       }
-      const p = age < 1 ? age : (cycle % 1) * 3.2;
+      const slope = 0.35 + 0.35 * (1 + Math.sin(previousCycle * 7.45));
+      const p = age < 1 ? age : (cycle % 1) * (3.7 + slope);
       if (p < 1) {
         const origin = age < 1 ? bx - p * 310 : w * (1.04 - p * 0.86);
         const angle = wrap(
@@ -152,41 +234,31 @@ export default function Space() {
         const y =
           age < 1
             ? by + p * 145
-            : h * (0.08 + Math.sin(Math.floor(cycle)) * 0.16 + p * 0.65);
-        const trail = ctx.createLinearGradient(x, y, x + 160, y - 75);
-        trail.addColorStop(0, '#fff');
-        trail.addColorStop(0.15, '#9fdcff');
-        trail.addColorStop(1, '#6b5aff00');
-        ctx.globalAlpha = 1 - p ** 3;
-        ctx.strokeStyle = trail;
-        ctx.lineWidth = 1.5;
-        ctx.shadowColor = '#8eaaff';
-        ctx.shadowBlur = 8;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + 160, y - 75);
-        ctx.stroke();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(x, y, 2.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.lineWidth = 1;
+            : h * (0.22 + 0.16 * Math.sin(previousCycle)) +
+              p * w * 0.86 * slope;
+        drawComet(
+          ctx,
+          light,
+          x,
+          y,
+          -Math.atan(age < 1 ? 145 / 310 : slope),
+          Math.min(180, w * 0.32),
+          t,
+          1 - p ** 3
+        );
       }
     };
     function resize() {
       w = innerWidth;
       h = innerHeight;
-      const d = Math.min(devicePixelRatio, 2);
-      canvas.width = w * d;
-      canvas.height = h * d;
-      ctx!.setTransform(d, 0, 0, d, 0, 0);
+      sizeBuffer();
       cancelAnimationFrame(frame);
       last = -100;
       draw(performance.now());
       progress();
     }
-    let drag: { id: number; x: number; start: number } | null = null;
+    let drag: { id: number; x: number; start: number; last: number } | null =
+      null;
     const blocked =
       'a, button, input, textarea, select, summary, dialog, .globe, [contenteditable]';
     function rotate(next: number) {
@@ -202,12 +274,22 @@ export default function Space() {
       const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
       if (!dx || (!e.shiftKey && Math.abs(dx) <= Math.abs(e.deltaY))) return;
       e.preventDefault();
+      velocity = 0;
       const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? w : 1;
       rotate(target + (dx * scale * view) / w);
     }
     function move(e: PointerEvent) {
       if (drag?.id === e.pointerId) {
-        rotate(drag.start + ((drag.x - e.clientX) * view) / w);
+        const next = drag.start + ((drag.x - e.clientX) * view) / w;
+        velocity = Math.max(
+          -0.003,
+          Math.min(
+            0.003,
+            (next - target) / Math.max(8, e.timeStamp - drag.last)
+          )
+        );
+        drag.last = e.timeStamp;
+        rotate(next);
       }
       if (reduce.matches) return;
       mx = e.clientX;
@@ -220,34 +302,49 @@ export default function Space() {
         (e.target as Element).closest(blocked)
       )
         return;
-      drag = { id: e.pointerId, x: e.clientX, start: target };
+      velocity = 0;
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        start: target,
+        last: e.timeStamp,
+      };
       burstYaw = yaw;
       bx = e.clientX;
       by = e.clientY;
       burst = performance.now();
       move(e);
     }
-    function release() {
+    function release(e: Event) {
+      if (
+        !drag ||
+        e.type !== 'pointerup' ||
+        reduce.matches ||
+        e.timeStamp - drag.last > 80
+      )
+        velocity = 0;
       drag = null;
     }
-    const comet = document.querySelector<HTMLElement>('.scroll-comet')!;
     function progress() {
-      const p = Math.min(
+      const now = performance.now();
+      speed = Math.min(
+        1.5,
+        (Math.abs(scrollY - lastY) / Math.max(16, now - scrollTime)) * 0.35
+      );
+      scrollTime = now;
+      lastY = scrollY;
+      scrollFraction = Math.min(
         1,
         Math.max(
           0,
           scrollY / Math.max(1, document.documentElement.scrollHeight - h)
         )
       );
-      comet.style.transform =
-        'translate3d(' +
-        ((1 - p) * (w - 48) + 24) +
-        'px,' +
-        (24 + p * (h - 48)) +
-        'px,0) rotate(' +
-        -Math.atan2(h - 48, w - 48) +
-        'rad)';
     }
+    function loaded() {
+      if (reduce.matches) draw(performance.now());
+    }
+    cloud.addEventListener('load', loaded);
     const observer = new ResizeObserver(progress);
     const stopBorders = watchBorders(reduce);
     observer.observe(document.body);
@@ -272,15 +369,11 @@ export default function Space() {
       window.removeEventListener('blur', release);
       window.removeEventListener('wheel', wheel);
       stopBorders();
+      cloud.removeEventListener('load', loaded);
       observer.disconnect();
       window.removeEventListener('scroll', progress);
       reduce.removeEventListener('change', resize);
     };
   }, []);
-  return (
-    <>
-      <div aria-hidden="true" className="scroll-comet" />
-      <canvas ref={sky} className="sky" aria-hidden="true" />
-    </>
-  );
+  return <canvas ref={sky} className="sky" aria-hidden="true" />;
 }

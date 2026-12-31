@@ -136,9 +136,8 @@ export function Introduction() {
         </p>
       </div>
       <div className="portrait">
-        <i aria-hidden="true">
-          ✦<span>✧</span>
-        </i>
+        <i aria-hidden="true" />
+        <i aria-hidden="true" />
         <Image
           src={hero.photo}
           alt="Illustrated portrait of Shivani Toorpu"

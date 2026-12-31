@@ -40,7 +40,7 @@ export function watchBorders(reduce: MediaQueryList) {
   outline.setAttribute('height', '100%');
   outline.setAttribute('fill', 'none');
   outline.setAttribute('stroke', 'url(#border-trail)');
-  outline.setAttribute('stroke-width', '1.8');
+  outline.setAttribute('stroke-width', '1.45');
   outline.setAttribute('stroke-linecap', 'round');
   track.append(gradient, outline);
   let frame = 0;
@@ -61,6 +61,8 @@ export function watchBorders(reduce: MediaQueryList) {
     stop();
 
     const style = getComputedStyle(target);
+    const accent = style.getPropertyValue('--accent').trim() || '#bca4ff';
+    gradient.children[1].setAttribute('stop-color', accent);
     const poster = target.matches('.posters button');
     const matrix = new DOMMatrix(poster ? style.transform : undefined);
     const angle = Math.atan2(matrix.b, matrix.a);
@@ -108,7 +110,7 @@ export function watchBorders(reduce: MediaQueryList) {
         'translate(' + left + 'px,' + top + 'px) rotate(' + angle + 'rad)';
       // Follow the rounded perimeter for one lap, then let the tail catch up.
       const trail = Math.min(170, length * 0.2);
-      const travel = (length + trail) * t;
+      const travel = (length + trail) * (t - Math.sin(t * 2 * Math.PI) * 0.075);
       const head = Math.min(length, travel);
       const end = Math.max(0, travel - trail);
       const from = outline.getPointAtLength((start + end) % length);

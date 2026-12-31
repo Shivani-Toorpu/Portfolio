@@ -22,6 +22,7 @@ function Links({ p }: { p: Project }) {
   );
 }
 export default function Projects() {
+  const [source, setSource] = useState<HTMLButtonElement | null>(null);
   const [list, setList] = useState(false),
     [index, select] = useState<number | null>(null),
     [zoom, setZoom] = useState(false);
@@ -56,15 +57,88 @@ export default function Projects() {
             <button
               className="preview"
               aria-label={'View screenshot of ' + project.title}
-              onClick={() => select(i)}
+              onPointerMove={(event) => {
+                if (
+                  event.pointerType !== 'mouse' ||
+                  matchMedia('(prefers-reduced-motion: reduce)').matches
+                )
+                  return;
+                const el = event.currentTarget;
+                const rect = el.getBoundingClientRect();
+                el.style.setProperty(
+                  '--lean',
+                  ((event.clientX - rect.left) / rect.width - 0.5) * 10 + 'deg'
+                );
+                el.style.setProperty(
+                  '--lift',
+                  (0.5 - (event.clientY - rect.top) / rect.height) * 8 + 'deg'
+                );
+              }}
+              onPointerLeave={({ currentTarget }) => {
+                currentTarget.style.removeProperty('--lean');
+                currentTarget.style.removeProperty('--lift');
+              }}
+              onClick={(event) => {
+                setSource(event.currentTarget);
+                select(i);
+              }}
             >
-              <Image
-                src={project.preview}
-                alt={project.title + ' interface'}
-                width={1280}
-                height={800}
-                sizes="(max-width:700px) 90vw, 50vw"
-              />
+              {i === 1 && (
+                <svg
+                  className="route-lines"
+                  viewBox="0 0 500 300"
+                  aria-hidden="true"
+                >
+                  <path d="M-10 236 Q110 40 235 136 T510 45 M-5 130 Q50 224 186 224 T502 143" />
+                  <circle cx="36" cy="174" r="5" />
+                  <circle cx="468" cy="110" r="5" />
+                </svg>
+              )}
+              <span className="screen">
+                <Image
+                  src={project.preview}
+                  alt={project.title + ' interface'}
+                  width={1280}
+                  height={800}
+                  sizes="(max-width:700px) 90vw, 50vw"
+                />
+                {(i === 0 || i === 3) && (
+                  <span className="lifted-ui" aria-hidden="true">
+                    <Image
+                      src={project.preview}
+                      width={1280}
+                      height={800}
+                      sizes="(max-width:700px) 90vw, 50vw"
+                      alt=""
+                    />
+                  </span>
+                )}
+                {i === 2 && (
+                  <Image
+                    className="mobile-view"
+                    src="/images/health-mobile.jpg"
+                    width={390}
+                    height={844}
+                    sizes="110px"
+                    alt=""
+                  />
+                )}
+                {i === 4 && (
+                  <span className="sort-graph" aria-hidden="true">
+                    {[5, 2, 6, 3, 4, 1, 7].map((height, n) => (
+                      <i
+                        key={n}
+                        style={
+                          {
+                            '--before': height / 7,
+                            '--after': (n + 1) / 7,
+                          } as CSSProperties
+                        }
+                      />
+                    ))}
+                  </span>
+                )}
+              </span>
             </button>
             <div className="summary">
               <small>
@@ -84,6 +158,7 @@ export default function Projects() {
       </div>
       {p && index !== null && (
         <Dialog
+          source={source}
           title={p.title}
           close={() => {
             select(null);

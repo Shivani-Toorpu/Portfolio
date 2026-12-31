@@ -4,6 +4,7 @@ import { Toaster } from 'sonner';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import './globals.css';
 import './experience.css';
+import './graphics.css';
 
 const siteUrl =
   process.env.SITE_URL ||

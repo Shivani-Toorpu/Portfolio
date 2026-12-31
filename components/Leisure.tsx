@@ -76,14 +76,15 @@ export default function Leisure() {
       />
       <div className="writing">
         <small>Hobbies</small>
-        <Image
-          className="notebook"
-          src="/images/plum-journal.png"
-          width={480}
-          height={480}
-          sizes="(max-width:700px) 76vw, 310px"
-          alt="Plum bullet journal with handwritten Ideas, Memories and Goals tabs"
-        />
+        <div className="notebook">
+          <Image
+            src="/images/plum-journal.png"
+            width={480}
+            height={480}
+            sizes="(max-width:700px) 76vw, 310px"
+            alt="Plum bullet journal with handwritten Ideas, Memories and Goals tabs"
+          />
+        </div>
       </div>
     </>
   );
