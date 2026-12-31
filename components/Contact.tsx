@@ -37,7 +37,7 @@ const inputClass =
 
 const labelClass = 'mb-1.5 block text-xs font-medium text-ink';
 
-export default function Contact({ mailEnabled }: { mailEnabled: boolean }) {
+export default function Contact() {
   const [values, setValues] = useState<Values>(EMPTY);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -70,23 +70,6 @@ export default function Contact({ mailEnabled }: { mailEnabled: boolean }) {
       return;
     }
 
-    if (!mailEnabled) {
-      const body = [
-        values.message,
-        '',
-        values.firstName + ' ' + values.lastName,
-        values.email,
-      ].join('\n');
-      window.location.href =
-        'mailto:' +
-        contact.email +
-        '?subject=Portfolio%20inquiry&body=' +
-        encodeURIComponent(body);
-      setNotice(
-        `Finish sending in your email app. If it didn't open, email me at ${contact.email}.`
-      );
-      return;
-    }
     setSending(true);
     try {
       const result = await sendContact({
@@ -237,11 +220,7 @@ export default function Contact({ mailEnabled }: { mailEnabled: boolean }) {
             disabled={sending}
             aria-busy={sending}
           >
-            {sending
-              ? 'Sending…'
-              : mailEnabled
-                ? 'Send message'
-                : 'Open email draft'}
+            {sending ? 'Sending…' : 'Send message'}
           </button>
         </div>
       </form>

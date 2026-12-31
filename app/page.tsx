@@ -17,13 +17,7 @@ export default function Home() {
           <Projects />
           <About />
           <section id="contact">
-            <Contact
-              mailEnabled={Boolean(
-                process.env.GMAIL_USER &&
-                process.env.GMAIL_APP_PASSWORD &&
-                process.env.CONTACT_TO
-              )}
-            />
+            <Contact />
           </section>
         </div>
       </main>

@@ -1,5 +1,3 @@
-'use server';
-import nodemailer from 'nodemailer';
 export type ContactPayload = {
   firstName: string;
   lastName: string;
@@ -7,12 +5,10 @@ export type ContactPayload = {
   message: string;
 };
 export async function sendContact(payload: ContactPayload) {
-  const {
-    GMAIL_USER: user,
-    GMAIL_APP_PASSWORD: pass,
-    CONTACT_TO: to,
-  } = process.env;
-  if (!user || !pass || !to || !payload) return false;
+  // Web3Forms uses a public form identifier in browser submissions.
+  const accessKey =
+    process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim() ||
+    'd36ebd72-3e3f-4b3b-9d54-c50d6046a406';
   const { firstName, lastName, email, message } = payload;
   if (
     [firstName, lastName].some((n) => typeof n !== 'string' || n.length > 60) ||
@@ -24,16 +20,18 @@ export async function sendContact(payload: ContactPayload) {
     !/^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/.test(email)
   )
     return false;
-  const mail = nodemailer.createTransport({
-    service: 'gmail',
-    auth: { user, pass },
+  const response = await fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      access_key: accessKey,
+      subject: 'Portfolio inquiry',
+      name:
+        [firstName, lastName].filter(Boolean).join(' ') || 'Portfolio visitor',
+      email,
+      message,
+    }),
+    signal: AbortSignal.timeout(15000),
   });
-  await mail.sendMail({
-    from: user,
-    to,
-    replyTo: email,
-    subject: 'Portfolio inquiry',
-    text: [firstName + ' ' + lastName, email, '', message].join('\n'),
-  });
-  return true;
+  return response.ok && (await response.json()).success === true;
 }
