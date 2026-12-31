@@ -6,7 +6,7 @@ export default function Bookshelf() {
   return (
     <CardFan
       kind="book"
-      label="On my bookshelf"
+      label="What I read"
       icon={<BookOpen size={17} aria-hidden="true" />}
       items={about.books}
     />

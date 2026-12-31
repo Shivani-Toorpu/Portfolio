@@ -1,7 +1,5 @@
 import Activity from './Activity';
 import Leisure from './Leisure';
-import BentoExtras from './BentoExtras';
-import Bookshelf from './Bookshelf';
 import Image from 'next/image';
 import { about } from '@/data/about';
 import { hero } from '@/data/hero';
@@ -99,16 +97,7 @@ export default function About() {
           Beyond <em>code.</em>
         </h2>
         <div className="bento">
-          <Bookshelf />
           <Leisure />
-          <blockquote>
-            <small>A reminder</small>
-            <p>
-              “The magic you’re looking for is in the work you’re avoiding.”
-            </p>
-            <cite>Dipen Parmar</cite>
-          </blockquote>
-          <BentoExtras />
         </div>
       </section>
     </>

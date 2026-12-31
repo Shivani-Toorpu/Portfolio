@@ -540,35 +540,7 @@ body {
 
 .bento {
   display: grid;
-  grid-template-columns: 1fr 1.22fr 0.9fr;
-  grid-template-rows: repeat(7, clamp(88px, 7.8vw, 112px));
-  grid-template-areas:
-    'books movies series'
-    'books movies series'
-    'books movies series'
-    'dice movies journal'
-    'games quote journal'
-    'games quote journal'
-    'games prompt prompt';
-  gap: 16px;
-}
-.bento .book {
-  grid-area: books;
-}
-.bento .cinema {
-  grid-area: movies;
-}
-.bento .series {
-  grid-area: series;
-}
-.bento .game {
-  grid-area: games;
-}
-.bento .writing {
-  grid-area: journal;
-}
-.bento blockquote {
-  grid-area: quote;
+  gap: 14px;
 }
 .bento > * {
   position: relative;
@@ -596,38 +568,6 @@ body {
     radial-gradient(at 90% 30%, #aa488e, transparent 65%),
     linear-gradient(45deg, #122347, #23477c);
 }
-.bento blockquote {
-  display: grid;
-  align-content: center;
-  background: linear-gradient(135deg, #34245a, #13142a);
-}
-blockquote p {
-  margin: 14px 0;
-  font: 500 clamp(17px, 1.45vw, 23px)/1.32 var(--display);
-  letter-spacing: -0.02em;
-}
-cite {
-  font-size: 13px;
-  color: #cbc0ec;
-}
-
-@media (max-width: 950px) {
-  .bento {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(9, clamp(84px, 11vw, 105px)) minmax(116px, auto);
-    grid-template-areas:
-      'books movies'
-      'books movies'
-      'books movies'
-      'dice movies'
-      'games series'
-      'games series'
-      'games series'
-      'journal quote'
-      'journal quote'
-      'journal prompt';
-  }
-}
 @media (max-width: 700px) {
   .stage {
     padding-bottom: 74px;
@@ -638,24 +578,5 @@ cite {
   }
   .portrait > img {
     width: 190px;
-  }
-}
-@media (max-width: 700px) {
-  .bento {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas:
-      'books'
-      'series'
-      'movies'
-      'dice'
-      'games'
-      'journal'
-      'prompt'
-      'quote';
-    gap: 12px;
-  }
-  .bento > * {
-    padding: 22px;
   }
 }

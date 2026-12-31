@@ -1,6 +1,8 @@
-import Image from 'next/image';
+import DeskTiles from './DeskTiles';
+import Bookshelf from './Bookshelf';
+import Journal from './Journal';
 import { about } from '@/data/about';
-import { Film, Gamepad2, Tv } from 'lucide-react';
+import { Film, Gamepad2, Quote } from 'lucide-react';
 import CardFan from './CardFan';
 const movies = [
   ['12 Angry Men', 'jury'],
@@ -30,11 +32,6 @@ const rows = [
 const games = [
   about.pastimes[1],
   {
-    title: 'Shadow Fight 2',
-    href: 'https://shadowfight2.com/',
-    art: <span aria-hidden="true" className="shadow-fight-cover" />,
-  },
-  {
     title: 'Sudoku.com',
     href: 'https://sudoku.com/',
     art: (
@@ -53,39 +50,69 @@ const games = [
     ),
   },
 ];
+const goals = [
+  'Land a job with a good pay',
+  'Reduce screen time',
+  'Get into shape',
+  'Read 10 pages a day',
+  'Workout 4x a week',
+  'Cheat meal once a month',
+  'Manage your money',
+];
+const quotes = [
+  [
+    'If you fall upholding Dharma, you will attain heaven. If you are victorious, the world is yours. So rise, O Arjuna, and prepare yourself for battle.',
+    'Bhagavad Gita',
+  ],
+  [
+    'The magic you’re looking for is in the work you’re avoiding.',
+    'Dipen Parmar',
+  ],
+  [
+    'The definition of hell is when, on your last day on Earth, the person you became meets the person you could have become.',
+    'Dan Sullivan',
+  ],
+];
+
 export default function Leisure() {
   return (
     <>
       <CardFan
-        kind="series"
-        label="Series"
-        items={shows}
-        icon={<Tv size={17} aria-hidden="true" />}
-      />
-      <CardFan
         kind="cinema"
-        label="Movies"
-        items={movies}
+        label="What I watch"
+        items={[...movies, ...shows]}
         icon={<Film size={17} aria-hidden="true" />}
       />
+      <Bookshelf />
+      <Journal />
+      <div className="resolutions">
+        <div className="sticky-paper">
+          <h3>7 Resolutions for 2027</h3>
+          <ul>
+            {goals.map((goal) => (
+              <li key={goal}>{goal}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <aside className="thoughts">
+        <small>
+          <Quote size={16} aria-hidden="true" /> Quotes that make me think
+        </small>
+        {quotes.map(([text, author]) => (
+          <blockquote key={author}>
+            <p>“{text}”</p>
+            <cite>— {author}</cite>
+          </blockquote>
+        ))}
+      </aside>
       <CardFan
         kind="game"
-        label="Games"
+        label="What I play"
         items={games}
         icon={<Gamepad2 size={17} aria-hidden="true" />}
       />
-      <div className="writing">
-        <small>Hobbies</small>
-        <div className="notebook">
-          <Image
-            src="/images/plum-journal.png"
-            width={480}
-            height={480}
-            sizes="(max-width:700px) 76vw, 310px"
-            alt="Plum bullet journal with handwritten Ideas, Memories and Goals tabs"
-          />
-        </div>
-      </div>
+      <DeskTiles />
     </>
   );
 }

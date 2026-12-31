@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
-import { useState, type ReactNode } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useRef, useState, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 type Card = { title: string; author?: string; href?: string } & (
   { src: string; art?: never } | { art: ReactNode; src?: never }
@@ -15,13 +15,48 @@ type Props = {
 
 export default function CardFan({ kind, label, icon, items }: Props) {
   const [selected, select] = useState(items.length - 1);
-  const reduce = useReducedMotion();
+  const track = useRef<HTMLDivElement>(null);
+  function move(direction: number) {
+    const el = track.current!;
+    const end = el.scrollWidth - el.clientWidth;
+    const wrap =
+      direction === 1 ? el.scrollLeft >= end - 1 : el.scrollLeft <= 1;
+    el.scrollTo({
+      left: wrap
+        ? direction === 1
+          ? 0
+          : end
+        : el.scrollLeft + direction * el.clientWidth,
+    });
+  }
   const active = items[selected];
   return (
     <div className={kind + ' collection'}>
       <small>
         {icon}
         {label}
+        {items.length > 5 && (
+          <span className="shelf-controls">
+            {[-1, 1].map((dir) => (
+              <button
+                key={dir}
+                type="button"
+                aria-label={
+                  dir === 1
+                    ? 'Next movies and series'
+                    : 'Previous movies and series'
+                }
+                onClick={() => move(dir)}
+              >
+                {dir === 1 ? (
+                  <ChevronRight size={17} />
+                ) : (
+                  <ChevronLeft size={17} />
+                )}
+              </button>
+            ))}
+          </span>
+        )}
         {active.href && (
           <a
             href={active.href}
@@ -32,29 +67,15 @@ export default function CardFan({ kind, label, icon, items }: Props) {
           </a>
         )}
       </small>
-      <div className="posters">
+      <div className="posters" ref={track}>
         {items.map(({ title, author, src, art }, i) => {
-          const offset = i / Math.max(1, items.length - 1) - 0.5;
-          const angle = offset * 46;
           return (
-            <motion.button
+            <button
               key={title}
               type="button"
               aria-label={author ? title + ' by ' + author : title}
               aria-pressed={selected === i}
               onClick={() => select(i)}
-              initial={false}
-              style={{
-                left: 27 + offset * 19 + '%',
-                zIndex: items.length - Math.abs(i - selected),
-              }}
-              animate={{ rotate: angle, y: selected === i ? -9 : 0 }}
-              whileHover={reduce ? undefined : { y: -16 }}
-              transition={
-                reduce
-                  ? { duration: 0 }
-                  : { type: 'spring', stiffness: 320, damping: 25 }
-              }
             >
               {src ? (
                 <Image
@@ -67,7 +88,7 @@ export default function CardFan({ kind, label, icon, items }: Props) {
               ) : (
                 art
               )}
-            </motion.button>
+            </button>
           );
         })}
       </div>

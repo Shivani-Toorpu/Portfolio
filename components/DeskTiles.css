@@ -1,0 +1,273 @@
+a.desk-record,
+.bento .desk-drinks,
+.bento .desk-motto {
+  container-type: size;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px;
+  color: #fff5e9;
+}
+a.desk-record {
+  grid-area: blank;
+  flex-direction: column;
+  background: radial-gradient(at 15% 0, #566869, transparent 80%), #1a202c;
+}
+
+.desk-album {
+  position: relative;
+  width: min(82cqw, 74cqh);
+  aspect-ratio: 1.32;
+  margin-bottom: 5cqh;
+  rotate: -5deg;
+  filter: drop-shadow(2px 6px 5px #03040888);
+}
+.desk-album img {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  width: auto;
+  border-radius: 3%;
+  box-shadow:
+    1px 1px #c1c4bb,
+    2px 2px #202528,
+    5px 2px 8px #0009;
+}
+.desk-vinyl {
+  position: absolute;
+  right: 0;
+  top: 6%;
+  height: 88%;
+  container-type: inline-size;
+  transition: translate 0.4s ease;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      circle,
+      transparent 32%,
+      #09090c 33% 36%,
+      transparent 37% 47%,
+      #07070aaa 48%,
+      transparent 49% 56%,
+      #030306a8 57%,
+      transparent 58% 67%,
+      #08080a 68%
+    ),
+    repeating-radial-gradient(circle, #ffffff20 0 0.45px, #0002 0.75px 1.55px),
+    conic-gradient(
+      from 15deg,
+      #09090b,
+      #24252b 22deg,
+      #82818b 39deg,
+      #383840 48deg,
+      #07070b 72deg,
+      #191920 88deg,
+      #060608 113deg,
+      #141418 175deg,
+      #525260 208deg,
+      #8a8995 216deg,
+      #22222b 230deg,
+      #070709 254deg,
+      #181820 300deg,
+      #09090b
+    );
+  box-shadow:
+    0 0 0 1px #080808,
+    0 0 0 2px #aaa,
+    0 0 0 3px #17161b,
+    0 3px 4px 3px #08070bbd;
+}
+.desk-label {
+  position: relative;
+  width: 33%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  text-align: center;
+  background: linear-gradient(110deg, #ffaf67, #f45317 47%, #b52b0a);
+  box-shadow:
+    inset 0 0 0 1px #ffdf9280,
+    0 0 0 1px #000;
+}
+.desk-label::after {
+  content: '';
+  position: absolute;
+  inset: 44%;
+  border-radius: 50%;
+  background: linear-gradient(130deg, #fff, #555);
+  box-shadow: 0 1px 2px black;
+}
+.desk-label b {
+  display: block;
+  font: italic 900 6cqw/1.52 Arial;
+  letter-spacing: -0.09em;
+}
+.bento .desk-label small {
+  position: absolute;
+  bottom: 19%;
+  left: 0;
+  width: 100%;
+  font: 700 2.1cqw Arial;
+  letter-spacing: 0.02em;
+}
+.desk-track {
+  font: 700 clamp(13px, 9cqw, 23px)/1.2 var(--display);
+  letter-spacing: -0.04em;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.desk-artist {
+  font-size: clamp(10px, 6cqw, 14px);
+  color: #d1d9dc;
+  margin-top: 2px;
+}
+
+.bento .desk-drinks {
+  grid-area: top;
+  gap: 3%;
+  background:
+    radial-gradient(ellipse at 80% 100%, #a24d32, transparent 74%),
+    linear-gradient(115deg, #422331, #733832);
+}
+.desk-drinks p {
+  text-align: center;
+  font: 600 min(6.6cqw, 20cqh)/1.15 var(--display);
+  letter-spacing: -0.04em;
+}
+.desk-drinks em {
+  display: block;
+  margin: auto;
+  width: fit-content;
+  position: relative;
+  color: #ffda89;
+  font:
+    700 min(15cqw, 45cqh)/0.95 Caveat,
+    cursive;
+  rotate: -7deg;
+}
+.desk-drinks em::after {
+  content: '';
+  position: absolute;
+  inset: 98% -10% auto;
+  height: 16%;
+  border-top: 0.055em solid;
+  border-radius: 50%;
+  rotate: 3deg;
+}
+.desk-toast {
+  width: min(46cqw, 135cqh);
+  overflow: visible;
+}
+.desk-chai {
+  transform-origin: 48px 94px;
+  transform: rotate(7deg);
+}
+.desk-coffee {
+  transform-origin: 115px 94px;
+  transform: translateX(6px) rotate(-6deg);
+}
+.desk-heart {
+  transform-origin: 85px 36px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-drinks:is(:hover, :active) .desk-chai {
+    animation: chai-toast 0.75s ease-in-out;
+  }
+  .desk-drinks:is(:hover, :active) .desk-coffee {
+    animation: coffee-toast 0.75s ease-in-out;
+  }
+  .desk-drinks:is(:hover, :active) .desk-heart {
+    animation: toast-heart 0.85s 0.2s ease-in-out;
+  }
+  @keyframes chai-toast {
+    30% {
+      transform: translate(-4px, -2px) rotate(-4deg);
+    }
+    60% {
+      transform: translate(2px, -6px) rotate(10deg);
+    }
+  }
+  @keyframes coffee-toast {
+    30% {
+      transform: translate(11px, -2px) rotate(4deg);
+    }
+    60% {
+      transform: translate(5px, -6px) rotate(-8deg);
+    }
+  }
+  @keyframes toast-heart {
+    45% {
+      transform: translateY(-9px) scale(1.25);
+    }
+  }
+}
+.bento .desk-motto {
+  grid-area: bottom;
+  background: linear-gradient(125deg, #38335a, #1d1c34);
+}
+.desk-motto > span {
+  display: grid;
+  justify-items: center;
+  width: 24%;
+  gap: 6cqh;
+  color: #ebe8ff;
+}
+.desk-motto svg {
+  width: min(11cqw, 32cqh);
+  height: min(12cqw, 35cqh);
+  stroke-width: 2.6;
+}
+.desk-motto .desk-panda {
+  width: min(17cqw, 51cqh);
+}
+.desk-motto code {
+  font: 500 min(4cqw, 13cqh)/1 var(--mono);
+  letter-spacing: -0.045em;
+}
+.desk-motto b {
+  color: #ffe16e;
+}
+.desk-motto > :nth-child(2) b {
+  color: #aff07c;
+}
+.desk-motto > :nth-child(3) b {
+  color: #78caff;
+}
+.desk-motto > :last-child b {
+  color: #ff8d85;
+}
+@container (max-width: 225px) {
+  .desk-motto > span {
+    width: auto;
+  }
+  .desk-motto > span + span {
+    margin-left: 1.4cqw;
+  }
+  .desk-motto code {
+    font-size: 5.25cqw;
+    letter-spacing: -0.07em;
+  }
+  .desk-motto svg {
+    width: 15cqw;
+    height: 17cqw;
+  }
+  .desk-motto .desk-panda {
+    width: 23cqw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-record:is(:hover, :focus-visible) .desk-vinyl {
+    translate: 8% 0;
+  }
+  .desk-record:is(:hover, :focus-visible) .desk-label {
+    animation: desk-play 2.5s infinite linear;
+  }
+}
+@keyframes desk-play {
+  to {
+    rotate: 360deg;
+  }
+}

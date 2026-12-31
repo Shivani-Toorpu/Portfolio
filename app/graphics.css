@@ -379,9 +379,7 @@
   color: #144778;
   font-weight: 700;
 }
-.journal::before,
-.bento .prompt-tile::before,
-.notebook::after {
+.journal::before {
   position: absolute;
   content: '';
   inset: 0;
@@ -406,34 +404,6 @@
     #edeae2
   );
   box-shadow: -3px -3px 8px #312f4215;
-}
-.bento .prompt-tile [aria-live] {
-  font:
-    italic 400 clamp(19px, 1.85vw, 26px)/1.08 'Instrument Serif',
-    serif;
-}
-.bento blockquote {
-  background:
-    url('/stars.svg') center / 750px,
-    linear-gradient(135deg, #34245a, #13142a);
-}
-.writing .notebook {
-  position: relative;
-  aspect-ratio: 1;
-  filter: drop-shadow(1px 2px 0 #2d172b) drop-shadow(2px 2px 0 #ebd6ac)
-    drop-shadow(1px 2px 0 #341429) drop-shadow(5px 16px 10px #071c239d);
-}
-.notebook img {
-  width: 100%;
-  height: 100%;
-}
-.notebook::after {
-  inset: 5% 18% 5% 10%;
-  border-radius: 4%;
-  background:
-    linear-gradient(112deg, #ffe7ed45, transparent 45%), url('/fiber.webp');
-  mix-blend-mode: soft-light;
-  opacity: 0.46;
 }
 .posters button::after {
   content: '';
@@ -614,5 +584,436 @@
   }
   .dice-tile > [aria-hidden] {
     --half: clamp(12px, 4.4vw, 19px);
+  }
+}
+
+/* Beyond code */
+@font-face {
+  font-family: Caveat;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/caveat/files/caveat-latin-wght-normal.woff2') format('woff2');
+}
+.bento {
+  grid-template-columns: 24fr 11fr 10fr 10fr 22fr 23fr;
+  grid-template-rows: repeat(6, clamp(113px, 8.8vw, 128px));
+  grid-template-areas:
+    'watch watch watch watch goals quotes'
+    'watch watch watch watch goals quotes'
+    'books books diary diary goals quotes'
+    'books books diary diary goals quotes'
+    'games blank blank top top quotes'
+    'games blank blank bottom bottom quotes';
+}
+.bento > * {
+  padding: 16px;
+  border-radius: 21px;
+}
+.bento .cinema {
+  grid-area: watch;
+  --count: 5;
+}
+.bento .book {
+  grid-area: books;
+  --count: 3;
+}
+.bento .game {
+  grid-area: games;
+  --count: 2;
+}
+.bento .vacant {
+  grid-area: blank;
+  pointer-events: none;
+  background: linear-gradient(130deg, #232541bf, #131528eb);
+}
+.bento .upper {
+  grid-area: top;
+}
+.bento .lower {
+  grid-area: bottom;
+}
+.bento .collection {
+  container-type: size;
+  justify-content: start;
+}
+.bento .collection small {
+  padding-inline: 4px;
+}
+.shelf-controls {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+}
+.shelf-controls button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  background: #ffffff15;
+}
+.posters {
+  --gap: 10px;
+  display: flex;
+  gap: var(--gap);
+  align-items: center;
+  margin: auto;
+  padding: 10px 0 16px;
+  width: min(
+    100%,
+    calc(
+      (100cqh - 58px) * 2 / 3 * var(--count) + (var(--count) - 1) * var(--gap)
+    )
+  );
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.posters button {
+  flex: 0 0 calc((100% + var(--gap)) / var(--count) - var(--gap));
+  scroll-snap-align: start;
+  transition: translate 0.25s;
+}
+.posters button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  translate: 0 -5px;
+}
+.posters button:focus-visible {
+  outline-offset: -4px;
+}
+.bento .thoughts {
+  grid-area: quotes;
+  display: grid;
+  grid-template-rows: auto 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  padding: 26px clamp(16px, 1.6vw, 26px);
+  background:
+    url('/stars.svg') center / 750px,
+    linear-gradient(145deg, #392960, #151429);
+}
+.thoughts small {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.5;
+}
+.thoughts blockquote:nth-of-type(2) {
+  border-block: 1px solid #d6caff35;
+  padding: 25px 0;
+}
+.thoughts p {
+  font:
+    italic 400 clamp(21px, 1.68vw, 25px)/1.13 'Instrument Serif',
+    serif;
+  text-wrap: pretty;
+}
+.thoughts cite {
+  display: block;
+  margin-top: 12px;
+  color: #d0c2f0;
+  font: 12px var(--mono);
+}
+.bento .resolutions {
+  grid-area: goals;
+  display: grid;
+  align-items: center;
+  background: radial-gradient(at top left, #554341, #271f2e);
+  container-type: inline-size;
+}
+.sticky-paper {
+  position: relative;
+  rotate: -2deg;
+  background:
+    linear-gradient(#fae692f5, #fff1a5ee 16%, #ffec95f5), url('/fiber.webp');
+  box-shadow:
+    2px 11px 18px #0804157a,
+    inset 0 -5px 14px #c7922026;
+  padding: 28px 6% 24px;
+  color: #343042;
+  font:
+    550 clamp(17px, 9.5cqw, 22px)/1.06 Caveat,
+    cursive;
+  border-bottom-right-radius: 36% 3%;
+}
+.sticky-paper::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 27%;
+  width: 46%;
+  height: 26px;
+  rotate: 6deg;
+  background:
+    repeating-linear-gradient(90deg, #ffffff17 0 1px, transparent 1px 4px),
+    #e5d4b8a8;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    98% 35%,
+    100% 55%,
+    98% 100%,
+    0 100%,
+    2% 64%,
+    0 48%,
+    2% 24%
+  );
+}
+.sticky-paper h3 {
+  font:
+    700 1.14em/1 Caveat,
+    cursive;
+  color: #923e4a;
+  text-align: center;
+  margin-bottom: 0.85em;
+}
+.sticky-paper li {
+  display: flex;
+  gap: 0.38em;
+  margin-top: 0.55em;
+}
+.sticky-paper li::before {
+  content: '';
+  flex: none;
+  width: 0.64em;
+  height: 0.64em;
+  border: 1.6px solid #675650;
+  border-radius: 15% 8% 19% 8%;
+  margin-top: 0.22em;
+  rotate: 4deg;
+}
+.sticky-paper li:nth-child(even)::before {
+  rotate: -4deg;
+}
+.bento .diary-trigger {
+  grid-area: diary;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(at bottom right, #629489, #183038);
+}
+.diary-trigger svg {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
+.diary-cover {
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: #fffaf0;
+  background: linear-gradient(120deg, #292b35, #0b0d15 75%), url('/fiber.webp');
+  background-blend-mode: multiply;
+  border-radius: 2% 5% 5% 2%;
+  box-shadow:
+    inset 0 1px 2px #ffffff52,
+    1px 2px #e8e2ce,
+    2px 4px #a79d89,
+    2px 6px #101221,
+    5px 14px 19px #08151c90;
+}
+.diary-trigger .diary-cover {
+  width: min(61cqw, 56cqh);
+  aspect-ratio: 0.72;
+  rotate: 15deg;
+  font:
+    600 min(16cqw, 15cqh) Caveat,
+    cursive;
+  transition: rotate 0.4s;
+}
+.diary-trigger:is(:hover, :focus-visible) .diary-cover {
+  rotate: 4deg;
+}
+.diary-cover::before {
+  content: '';
+  position: absolute;
+  left: -6%;
+  top: 4%;
+  height: 92%;
+  width: 13%;
+  background: repeating-linear-gradient(
+    #20202b 0 1px,
+    #e7e4d8 1px 2px,
+    #64616b 2px 3px,
+    #101119 3px 4px,
+    transparent 4px var(--pitch, 10px)
+  );
+  filter: drop-shadow(0 2px 1px #0009);
+}
+dialog:has(.diary-spread) {
+  width: min(94vw, 1150px, 142dvh);
+  max-height: 96dvh;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+}
+.diary-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  perspective: 1550px;
+}
+.modal:has(.diary-spread) {
+  padding: 12px 8px 22px;
+}
+.modal:has(.diary-spread) .close {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+}
+.diary-spread .diary-cover {
+  border-radius: 4% 0 0 4%;
+  transform-origin: right;
+  font:
+    600 clamp(34px, 6vw, 86px) Caveat,
+    cursive;
+  z-index: 1;
+}
+.diary-spread .diary-cover::before {
+  left: auto;
+  right: -4%;
+  width: 8%;
+  --pitch: 20px;
+}
+.diary-page {
+  display: grid;
+  container-type: inline-size;
+  padding: 12% 6% 8% 12%;
+  min-height: min(59vw, 74dvh, 740px);
+  background:
+    linear-gradient(
+      90deg,
+      #40362152,
+      transparent 7%,
+      transparent 8%,
+      #d685798a 8%,
+      #d685798a calc(8% + 1px),
+      transparent 0
+    ),
+    linear-gradient(#fffaf0f6, #fff9e8ef), url('/fiber.webp');
+  box-shadow:
+    0 2px #cfc6ae,
+    0 4px #fff9eb,
+    0 6px #14131c;
+  border-radius: 0 3% 3% 0;
+}
+.diary-page p {
+  font:
+    500 max(20px, 7cqw)/1.38 Caveat,
+    cursive;
+  color: #21665e;
+  background: linear-gradient(transparent calc(100% - 1px), #a2adbc 0) 0 0 /100%
+    1lh;
+}
+.diary-page span:nth-child(2) {
+  color: #994c38;
+}
+.diary-page span:last-child {
+  color: #91305c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .posters {
+    scroll-behavior: smooth;
+  }
+  .diary-trigger .diary-cover {
+    animation: invite 3s ease-in-out infinite;
+  }
+  @keyframes invite {
+    50% {
+      scale: 1.09;
+    }
+  }
+  .diary-spread .diary-cover {
+    animation: unfold 0.8s cubic-bezier(0.18, 0.75, 0.22, 1) both;
+  }
+  @keyframes unfold {
+    from {
+      transform: rotateY(179deg);
+    }
+  }
+}
+@media (max-width: 1099px) {
+  .bento {
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: 230px 230px 230px 106px 106px auto;
+    grid-template-areas:
+      'watch watch watch watch watch watch'
+      'books books books books goals goals'
+      'games games diary diary goals goals'
+      'blank blank blank top top top'
+      'blank blank blank bottom bottom bottom'
+      'quotes quotes quotes quotes quotes quotes';
+  }
+  .bento .thoughts {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    gap: 22px;
+  }
+  .thoughts small {
+    grid-column: 1/-1;
+  }
+  .thoughts blockquote:nth-of-type(2) {
+    border: none;
+    padding: 0;
+  }
+}
+@media (max-width: 760px) {
+  .bento {
+    gap: 10px;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 218px 218px 208px auto 218px 65px 65px auto;
+    grid-template-areas:
+      'watch watch watch watch'
+      'books books books books'
+      'diary diary diary diary'
+      'goals goals goals goals'
+      'games games games games'
+      'blank blank top top'
+      'blank blank bottom bottom'
+      'quotes quotes quotes quotes';
+  }
+  .bento .cinema {
+    --count: 3;
+  }
+  .bento > * {
+    padding: 12px;
+  }
+  .bento .resolutions {
+    padding: 36px 12%;
+  }
+  .sticky-paper {
+    max-width: 310px;
+    margin: auto;
+    width: 100%;
+  }
+  .bento .thoughts {
+    grid-template-columns: 1fr;
+    padding: 28px;
+    gap: 26px;
+  }
+  .thoughts blockquote:nth-of-type(2) {
+    border-block: 1px solid #d6caff35;
+    padding: 24px 0;
+  }
+  dialog:has(.diary-spread) {
+    width: 98vw;
+    max-width: 98vw;
+  }
+  .diary-spread {
+    grid-template-columns: 12% 88%;
+  }
+  .diary-spread .diary-cover {
+    writing-mode: vertical-rl;
+    font-size: 23px;
+  }
+  .diary-spread .diary-cover::before {
+    width: 18px;
+    right: -9px;
+  }
+  .diary-page {
+    padding-top: 62px;
+    min-height: 72dvh;
+  }
+  .diary-page p {
+    font-size: clamp(20px, 8.6cqw, 29px);
   }
 }
