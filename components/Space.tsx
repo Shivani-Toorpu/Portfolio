@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { watchBorders } from './borderStar';
 
 // Cache spiral dust once rather than generating thousands of points per frame.
 function galaxy() {
@@ -36,9 +37,10 @@ export default function Space() {
     if (!ctx) return;
     const disc = galaxy(),
       reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const stars = Array.from({ length: 380 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
+    const tau = 2 * Math.PI;
+    const stars = Array.from({ length: 3100 }, () => ({
+      longitude: Math.random() * tau,
+      latitude: Math.asin(Math.random() * 2 - 1),
       z: Math.random(),
       phase: Math.random() * 6.28,
     }));
@@ -50,35 +52,59 @@ export default function Space() {
       last = -100,
       burst = -2000,
       bx = 0,
-      by = 0;
+      by = 0,
+      yaw = 0,
+      target = 0,
+      burstYaw = 0,
+      cycleYaw = 0,
+      previousCycle = -1;
+    // A horizontal field of view of 72 degrees makes five swipes a full turn.
+    const view = tau / 5;
+    const halfWidth = Math.tan(view / 2);
     const draw = (now: number) => {
       const still = reduce.matches;
       if (!still) frame = requestAnimationFrame(draw);
-      if (!still && now - last < 32) return;
+      const moving = Math.abs(target - yaw) > 0.0001;
+      if (!still && !moving && now - last < 32) return;
+      yaw =
+        moving && !still
+          ? yaw + (target - yaw) * (1 - Math.exp(-(now - last) / 70))
+          : target;
       last = now;
       const t = still ? 0 : now,
         scroll = still ? 0 : scrollY;
       ctx.clearRect(0, 0, w, h);
       const drift = mx < 0 || still ? 0 : mx / w - 0.5;
-      for (let i = 0; i < 2; i++) {
+      const heading = yaw + scroll * 0.00015 - drift * 0.014;
+      const pitch = Math.sin(scroll * 0.00055) * 0.26;
+      const focal = w / (2 * halfWidth);
+      const vertical = h / (2 * halfWidth);
+      const wrap = (angle: number) => angle - tau * Math.round(angle / tau);
+      for (let i = 0; i < 10; i++) {
+        const angle = wrap(((i - 0.5) * tau) / 10 - heading);
+        if (Math.abs(angle) > 1.05) continue;
+        const depth = Math.cos(angle);
+        const latitude = (i % 2 ? -0.32 : 0.41) + 0.13 * Math.sin(i * 4);
         ctx.save();
         ctx.translate(
-          w * (i ? 0.09 : 0.89) + drift * 26,
-          (((i ? 0.86 : 0.26) * h - ((scroll * 0.13) % (h * 1.7)) + h * 2.05) %
-            (h * 1.7)) -
-            h * 0.35
+          w / 2 + focal * Math.tan(angle),
+          h / 2 + (vertical * Math.tan(latitude - pitch)) / depth
         );
-        ctx.rotate(i ? 0.42 : -0.54);
+        ctx.rotate(i % 2 ? -0.54 : 0.42);
         ctx.scale(1, 0.43);
-        ctx.rotate(t * 0.000014);
-        ctx.globalAlpha = i ? 0.24 : 0.48;
-        const size = Math.min(w * 0.62, 730);
+        ctx.rotate(t * 0.000014 + i);
+        ctx.globalAlpha = i % 2 ? 0.44 : 0.27;
+        const size = Math.min(w * 0.62, 730) / depth;
         ctx.drawImage(disc, -size / 2, -size / 2, size, size);
         ctx.restore();
       }
       for (const s of stars) {
-        const x = s.x * w + drift * s.z * 20,
-          y = (s.y * h - ((scroll * (0.02 + 0.09 * s.z)) % h) + h) % h;
+        const angle = wrap(s.longitude - heading);
+        const latitude = s.latitude - pitch;
+        if (Math.abs(angle) > view / 2 + 0.01 || Math.abs(latitude) > 0.65)
+          continue;
+        const x = w / 2 + focal * Math.tan(angle),
+          y = h / 2 + (vertical * Math.tan(latitude)) / Math.cos(angle);
         const dist = Math.hypot(x - mx, y - my);
         const near = still ? 0 : Math.max(0, 1 - dist / 125);
         const r = 0.32 + s.z ** 5 * 1.05 + near * 1.5;
@@ -101,9 +127,20 @@ export default function Space() {
       if (still) return;
       const age = (t - burst) / 1300;
       const cycle = (t + 600) / 6800;
+      if (previousCycle !== Math.floor(cycle)) {
+        previousCycle = Math.floor(cycle);
+        cycleYaw = yaw;
+      }
       const p = age < 1 ? age : (cycle % 1) * 3.2;
       if (p < 1) {
-        const x = age < 1 ? bx - p * 310 : w * (1.04 - p * 0.86);
+        const origin = age < 1 ? bx - p * 310 : w * (1.04 - p * 0.86);
+        const angle = wrap(
+          Math.atan((origin - w / 2) / focal) +
+            (age < 1 ? burstYaw : cycleYaw) -
+            yaw
+        );
+        if (Math.abs(angle) > 1.35) return;
+        const x = w / 2 + focal * Math.tan(angle);
         const y =
           age < 1
             ? by + p * 145
@@ -141,16 +178,49 @@ export default function Space() {
       draw(performance.now());
       progress();
     }
+    let drag: { id: number; x: number; start: number } | null = null;
+    const blocked =
+      'a, button, input, textarea, select, summary, dialog, .globe, [contenteditable]';
+    function rotate(next: number) {
+      target = next;
+      if (reduce.matches) draw(performance.now());
+    }
+    function wheel(e: WheelEvent) {
+      if (
+        e.ctrlKey ||
+        (e.target as Element).closest('dialog, textarea, .globe, nav.open')
+      )
+        return;
+      const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+      if (!dx || (!e.shiftKey && Math.abs(dx) <= Math.abs(e.deltaY))) return;
+      e.preventDefault();
+      const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? w : 1;
+      rotate(target + (dx * scale * view) / w);
+    }
     function move(e: PointerEvent) {
+      if (drag?.id === e.pointerId) {
+        rotate(drag.start + ((drag.x - e.clientX) * view) / w);
+      }
       if (reduce.matches) return;
       mx = e.clientX;
       my = e.clientY;
     }
     function shoot(e: PointerEvent) {
+      if (
+        !e.isPrimary ||
+        e.button !== 0 ||
+        (e.target as Element).closest(blocked)
+      )
+        return;
+      drag = { id: e.pointerId, x: e.clientX, start: target };
+      burstYaw = yaw;
       bx = e.clientX;
       by = e.clientY;
       burst = performance.now();
       move(e);
+    }
+    function release() {
+      drag = null;
     }
     const comet = document.querySelector<HTMLElement>('.scroll-comet')!;
     function progress() {
@@ -171,12 +241,17 @@ export default function Space() {
         'rad)';
     }
     const observer = new ResizeObserver(progress);
+    const stopBorders = watchBorders(reduce);
     observer.observe(document.body);
     resize();
     progress();
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerdown', shoot);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('blur', release);
+    window.addEventListener('wheel', wheel, { passive: false });
     window.addEventListener('scroll', progress, { passive: true });
     reduce.addEventListener('change', resize);
     return () => {
@@ -184,6 +259,11 @@ export default function Space() {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerdown', shoot);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+      window.removeEventListener('blur', release);
+      window.removeEventListener('wheel', wheel);
+      stopBorders();
       observer.disconnect();
       window.removeEventListener('scroll', progress);
       reduce.removeEventListener('change', resize);

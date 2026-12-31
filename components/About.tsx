@@ -1,6 +1,7 @@
 import Credential from './Credential';
 import Activity from './Activity';
 import Leisure from './Leisure';
+import BentoExtras from './BentoExtras';
 import Bookshelf from './Bookshelf';
 import Image from 'next/image';
 import { about } from '@/data/about';
@@ -130,6 +131,7 @@ export default function About() {
             </p>
             <cite>Dipen Parmar</cite>
           </blockquote>
+          <BentoExtras />
         </div>
       </section>
     </>

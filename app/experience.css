@@ -75,8 +75,6 @@ header:before {
   border-radius: 50%;
   color: #d2cfeb;
 }
-.controls button:hover,
-.close:hover,
 .switch button[aria-pressed='true'] {
   background: #ffffff17;
   color: white;
@@ -271,10 +269,6 @@ article,
   overflow: hidden;
   scroll-margin-top: 100px;
   transition: border-color 0.35s;
-}
-article:hover,
-.metrics > div:hover {
-  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .workgrid article:first-child,
 .paper {
@@ -948,7 +942,7 @@ section > small,
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  animation: globe 36s linear infinite;
+  transform: rotateX(var(--pitch)) rotateY(var(--yaw));
 }
 .spin span {
   position: absolute;
@@ -965,27 +959,10 @@ section > small,
   height: 8cqw;
   filter: drop-shadow(0 1px 6px #080821);
 }
-@keyframes globe {
-  from {
-    transform: rotateX(var(--pitch)) rotateY(var(--yaw));
-  }
-  to {
-    transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) + 360deg));
-  }
+.spin svg {
+  transform: rotateY(calc(0deg - var(--yaw))) rotateX(calc(0deg - var(--pitch)));
 }
-@keyframes face {
-  from {
-    transform: rotateY(calc(0deg - var(--yaw)))
-      rotateX(calc(0deg - var(--pitch)));
-  }
-  to {
-    transform: rotateY(calc(-360deg - var(--yaw)))
-      rotateX(calc(0deg - var(--pitch)));
-  }
-}
-.globe[data-dragging] .spin,
-.globe[data-dragging] .spin button {
-  animation-play-state: paused;
+.globe[data-dragging] {
   cursor: grabbing;
 }
 .credentials {
@@ -1002,7 +979,7 @@ section > small,
   background: linear-gradient(120deg, #292442eb, #111426ef);
   border: 1px solid #e1d6ff25;
 }
-.credentials li:is(:hover, :focus-within) {
+.credentials li:focus-within {
   border-color: #bea3ff;
 }
 .credentials button {
@@ -1106,10 +1083,6 @@ section > small,
 }
 .bento .writing {
   background: radial-gradient(at bottom right, #49766e, #132c31);
-  min-height: 330px;
-}
-
-.bento .writing {
   display: flex;
   flex-direction: column;
 }
@@ -1147,17 +1120,6 @@ section > small,
   .scroll-comet {
     display: none;
   }
-  .spin {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    place-items: center;
-  }
-  .spin span {
-    position: static;
-    transform: none !important;
-    width: auto;
-    height: auto;
-  }
 }
 
 .bento .cinema {
@@ -1165,7 +1127,6 @@ section > small,
   justify-content: space-between;
 }
 
-.credentials a:hover,
 .credentials a:focus-visible {
   border-color: #bea3ff;
   background-color: #251f43;
@@ -1275,27 +1236,156 @@ section > small,
 .posters button:is(:hover, :focus-visible) {
   z-index: 6 !important;
 }
-.spin button {
-  background: none;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  animation: face 36s linear infinite;
+.bento .dice-tile,
+.bento .prompt-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 12px;
+  padding-block: 14px;
 }
-.spin button svg {
-  animation: none;
+.bento .dice-tile {
+  grid-area: dice;
+  background:
+    radial-gradient(ellipse at 80% 100%, #be566c, transparent 75%), #471f43;
 }
-.spin:has(button:is(:hover, :focus-visible)),
-.spin:has(button:is(:hover, :focus-visible)) button {
-  animation-play-state: paused;
+.dice-tile > [aria-hidden] {
+  display: flex;
+  gap: 7px;
+  filter: drop-shadow(0 6px 4px #320f3480);
 }
-.spin button:is(:hover, :focus-visible) svg {
-  filter: drop-shadow(0 0 7px currentColor);
+.dice-tile svg {
+  width: clamp(38px, 4vw, 56px);
+  height: auto;
+  fill: #ffe6cb;
+  stroke: #ffe6cb;
+  rotate: -16deg;
+}
+.dice-tile svg + svg {
+  rotate: 14deg;
+  translate: 0 -4px;
+}
+.dice-tile svg path,
+.dice-tile svg line,
+.dice-tile svg circle {
+  stroke: #702342;
+  stroke-width: 3;
+}
+.bento .prompt-tile {
+  grid-area: prompt;
+  background: radial-gradient(at right, #326578, transparent 65%), #132b42;
+}
+.prompt-tile small {
+  display: block;
+  margin-bottom: 4px;
+}
+.prompt-tile [aria-live] {
+  font: 500 clamp(16px, 1.55vw, 23px)/1.15 var(--display);
+}
+.prompt-tile svg {
+  flex: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  background: #ffffff18;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dice-tile > [aria-hidden] {
+    animation: bento-roll 0.38s ease-out;
+  }
+  @keyframes bento-roll {
+    from {
+      transform: translateY(-12px) rotate(-25deg) scale(0.8);
+    }
+    70% {
+      transform: translateY(3px) rotate(5deg);
+    }
+  }
+  .prompt-tile svg {
+    transition: rotate 0.4s;
+  }
+  .prompt-tile:hover svg {
+    rotate: 90deg;
+  }
+}
+@media (min-width: 701px) {
+  .bento .collection,
+  .bento .writing {
+    container-type: size;
+  }
+  .collection .posters {
+    width: min(95%, calc((100cqh - 32px) * 1.09));
+    flex: none;
+  }
+  .writing .notebook {
+    width: min(95%, calc(100cqh - 20px));
+  }
+}
+@media (max-width: 700px) {
+  .bento .dice-tile,
+  .bento .prompt-tile {
+    min-height: 96px;
+  }
+  .bento .collection:not(.cinema) .posters {
+    max-width: 266px;
+  }
+  .writing .notebook {
+    max-width: 230px;
+  }
 }
 .kit .links {
   min-height: 30px;
   font-size: 14px;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* Horizontal gestures rotate the sky while vertical gestures scroll the page. */
+main,
+footer {
+  touch-action: pan-y pinch-zoom;
+}
+.border-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 1000;
+}
+.border-track::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 11px;
+  height: 11px;
+  background: white;
+  clip-path: polygon(
+    50% 0,
+    62% 37%,
+    100% 50%,
+    62% 63%,
+    50% 100%,
+    38% 63%,
+    0 50%,
+    38% 37%
+  );
+  offset-path: border-box;
+  offset-rotate: 0deg;
+  animation: border-lap var(--lap) linear both;
+}
+@keyframes border-lap {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  5%,
+  95% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
 }
