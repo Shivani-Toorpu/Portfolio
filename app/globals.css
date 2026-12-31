@@ -306,12 +306,6 @@ small {
   font: 13px var(--mono);
   color: var(--accent);
 }
-.bio {
-  display: grid;
-  grid-template-columns: 1.65fr 1fr;
-  gap: 7%;
-  align-items: center;
-}
 .summary p,
 .paper p,
 .timeline p,
@@ -414,8 +408,7 @@ footer {
   h1 {
     font-size: 6.8vw;
   }
-  .project,
-  .bio {
+  .project {
     gap: 5%;
   }
   .preview {
@@ -453,8 +446,7 @@ footer {
   .scroll {
     display: none;
   }
-  .project,
-  .bio {
+  .project {
     grid-template-columns: 100%;
     gap: 26px;
   }
@@ -516,26 +508,11 @@ body {
 body {
   position: relative;
 }
-.bio {
-  grid-template-columns: 1.65fr 1fr;
-}
 .bio h2 {
   margin-bottom: 26px;
 }
 .bio p {
   font-size: clamp(16px, 1.38vw, 20px);
-}
-.portrait > img {
-  justify-self: center;
-  border-radius: 50%;
-  aspect-ratio: 1;
-  width: 85%;
-  max-width: 305px;
-  object-fit: cover;
-  border: 5px solid #141329;
-  outline: 1px solid #ae95ff99;
-  box-shadow: 0 0 60px #7655ea47;
-  transition: 0.5s;
 }
 
 .bento {
@@ -572,11 +549,5 @@ body {
   .stage {
     padding-bottom: 74px;
     min-height: 95svh;
-  }
-  .bio {
-    grid-template-columns: 100%;
-  }
-  .portrait > img {
-    width: 190px;
   }
 }

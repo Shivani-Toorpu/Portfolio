@@ -197,12 +197,6 @@ section > small,
   font-size: 12px;
   margin-bottom: 20px;
 }
-.portrait {
-  position: relative;
-  display: grid;
-  place-items: center;
-  perspective: 800px;
-}
 .workhead {
   justify-content: space-between;
   gap: 14px;
@@ -698,18 +692,6 @@ details p {
     width: 14px;
   }
 
-  .portrait {
-    width: 220px;
-    justify-self: center;
-  }
-  .portrait > img {
-    width: 185px;
-  }
-  .wrap > .bio {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-  }
   .workgrid,
   .metrics {
     grid-template-columns: 1fr;

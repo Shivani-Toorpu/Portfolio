@@ -2,7 +2,6 @@ import Activity from './Activity';
 import Leisure from './Leisure';
 import Image from 'next/image';
 import { about } from '@/data/about';
-import { hero } from '@/data/hero';
 import { ArrowUpRight } from 'lucide-react';
 import Skills from './Skills';
 function Links({ items }: { items: { href: string; label: string }[] }) {
@@ -123,16 +122,6 @@ export function Introduction() {
           quieter evenings, you’ll usually find me with a book or a Sudoku
           puzzle.
         </p>
-      </div>
-      <div className="portrait">
-        <i aria-hidden="true" />
-        <i aria-hidden="true" />
-        <Image
-          src={hero.photo}
-          alt="Illustrated portrait of Shivani Toorpu"
-          width={360}
-          height={360}
-        />
       </div>
     </section>
   );

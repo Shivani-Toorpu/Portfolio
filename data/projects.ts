@@ -11,7 +11,7 @@ export const projects = [
     description:
       'Ask a question about a public repository and trace the answer back to the source. The assistant searches code, inspects files and reviews commits to generate a downloadable README.',
     accent: '#a682ff',
-    preview: '/images/assistant.png',
+    preview: '/images/repo-assistant.png',
   },
   {
     title: 'QuickRoute',
@@ -25,7 +25,7 @@ export const projects = [
     description:
       'A URL shortener with expiring links, custom aliases and click analytics. In local k6 tests with 50 virtual users and 10,000 URLs, caching cut p95 redirect latency by 29%.',
     accent: '#5cbcff',
-    preview: '/images/quickroute.jpg',
+    preview: '/images/quickroute.png',
   },
   {
     title: 'HealthBook',
@@ -53,7 +53,7 @@ export const projects = [
     description:
       'Check a news claim against passages from the web. FakeBuster shows the quoted evidence and explains its verdict in English, Hindi, Telugu or Tamil.',
     accent: '#ef91d0',
-    preview: '/images/fakebuster.jpeg',
+    preview: '/images/fakebuster.png',
   },
   {
     title: 'Sorting Algorithm Analyzer',
