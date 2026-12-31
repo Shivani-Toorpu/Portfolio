@@ -29,7 +29,6 @@ function galaxy() {
   return disc;
 }
 export default function Space() {
-  const planets = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = sky.current!,
@@ -43,22 +42,6 @@ export default function Space() {
       z: Math.random(),
       phase: Math.random() * 6.28,
     }));
-    // Sample across the entire document, keeping neighboring planets apart.
-    const field = planets.current!;
-    const count = field.children.length;
-    let index = 0;
-    for (const planet of field.children as HTMLCollectionOf<HTMLElement>) {
-      planet.style.top =
-        ((index + 0.12 + Math.random() * 0.73) * 100) / count + '%';
-      index++;
-      planet.style.left =
-        (Math.random() < 0.5 ? 4 + Math.random() * 8 : 88 + Math.random() * 8) +
-        '%';
-      planet.style.width = 17 + Math.random() * 12 + 'vmin';
-      planet.style.filter =
-        'hue-rotate(' + Math.floor(Math.random() * 360) + 'deg)';
-      planet.style.animationDelay = -Math.random() * 10 + 's';
-    }
     let w = 0,
       h = 0,
       mx = -500,
@@ -162,8 +145,6 @@ export default function Space() {
       if (reduce.matches) return;
       mx = e.clientX;
       my = e.clientY;
-      field.style.translate =
-        (mx / w - 0.5) * 24 + 'px ' + (my / h - 0.5) * 18 + 'px';
     }
     function shoot(e: PointerEvent) {
       bx = e.clientX;
@@ -212,15 +193,6 @@ export default function Space() {
     <>
       <div aria-hidden="true" className="scroll-comet" />
       <canvas ref={sky} className="sky" aria-hidden="true" />
-      <div className="planet-layer" aria-hidden="true">
-        <div ref={planets}>
-          {Array.from({ length: 9 }, (_, i) => (
-            <div key={i} className="orbit">
-              <div className="planet">{i % 2 === 0 && <i />}</div>
-            </div>
-          ))}
-        </div>
-      </div>
     </>
   );
 }

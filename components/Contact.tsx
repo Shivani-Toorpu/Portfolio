@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { toast } from 'sonner';
-import Dialog from './Dialog';
-import { Copy, Check, ArrowUpRight } from 'lucide-react';
 import { contact } from '@/data/contact';
 import { sendContact } from '@/lib/sendContact';
 
@@ -40,8 +38,6 @@ const inputClass =
 const labelClass = 'mb-1.5 block text-xs font-medium text-ink';
 
 export default function Contact({ mailEnabled }: { mailEnabled: boolean }) {
-  const [open, show] = useState(false),
-    [copied, setCopied] = useState(false);
   const [values, setValues] = useState<Values>(EMPTY);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -101,7 +97,7 @@ export default function Contact({ mailEnabled }: { mailEnabled: boolean }) {
       });
       if (!result) throw new Error('Mail unavailable');
       toast.success('Message sent. Thank you, I will get back to you soon.');
-      show(false);
+      setNotice('');
       setValues(EMPTY);
       setTouched({});
       setSubmitted(false);
@@ -126,32 +122,129 @@ export default function Contact({ mailEnabled }: { mailEnabled: boolean }) {
         I’m looking for my first full-time software engineering role. If you
         think I’d be a good fit for your team, I’d love to hear from you.
       </p>
-      <div className="actions">
-        <button
-          className="btn primary"
-          onClick={() => {
-            setNotice('');
-            show(true);
-          }}
-        >
-          Write to me <ArrowUpRight size={16} />
-        </button>
-        <button
-          className="btn"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(contact.email);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            } catch {
-              toast.info(contact.email);
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        aria-label="Contact Shivani"
+        className="space-y-4"
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="contact-first" className={labelClass}>
+              First Name
+            </label>
+            <input
+              id="contact-first"
+              name="firstName"
+              type="text"
+              autoComplete="given-name"
+              maxLength={60}
+              value={values.firstName}
+              onChange={onChange('firstName')}
+              disabled={sending}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="contact-last" className={labelClass}>
+              Last Name
+            </label>
+            <input
+              id="contact-last"
+              name="lastName"
+              type="text"
+              autoComplete="family-name"
+              maxLength={60}
+              value={values.lastName}
+              onChange={onChange('lastName')}
+              disabled={sending}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="contact-email" className={labelClass}>
+            Email <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            maxLength={120}
+            required
+            value={values.email}
+            onChange={onChange('email')}
+            onBlur={onBlur('email')}
+            disabled={sending}
+            aria-invalid={Boolean(showError('email'))}
+            aria-describedby={
+              showError('email') ? 'contact-email-error' : undefined
             }
-          }}
-        >
-          {copied ? <Check size={16} /> : <Copy size={16} />}
-          {copied ? 'Copied' : 'Copy email'}
-        </button>
-      </div>
+            className={inputClass}
+          />
+          {showError('email') && (
+            <p
+              id="contact-email-error"
+              role="alert"
+              className="text-ink mt-1.5 text-xs font-medium"
+            >
+              {showError('email')}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="contact-message" className={labelClass}>
+            Message <span aria-hidden="true">*</span>
+          </label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows={6}
+            maxLength={MESSAGE_MAX}
+            required
+            value={values.message}
+            onChange={onChange('message')}
+            onBlur={onBlur('message')}
+            disabled={sending}
+            aria-invalid={Boolean(showError('message'))}
+            aria-describedby={
+              showError('message') ? 'contact-message-error' : undefined
+            }
+            className={`${inputClass} resize-y`}
+          />
+          <div className="mt-1.5 flex justify-between gap-4">
+            <p
+              id="contact-message-error"
+              role={showError('message') ? 'alert' : undefined}
+              className="text-ink text-xs font-medium"
+            >
+              {showError('message')}
+            </p>
+            <p className="text-muted text-xs">
+              {values.message.length}/{MESSAGE_MAX}
+            </p>
+          </div>
+        </div>
+
+        {notice && <p role="status">{notice}</p>}
+        <div className="flex justify-center">
+          <button
+            className="btn primary"
+            type="submit"
+            disabled={sending}
+            aria-busy={sending}
+          >
+            {sending
+              ? 'Sending…'
+              : mailEnabled
+                ? 'Send message'
+                : 'Open email draft'}
+          </button>
+        </div>
+      </form>
       <a href={'mailto:' + contact.email}>{contact.email}</a>
       <div className="links">
         {contact.socials.slice(0, 2).map((s) => (
@@ -161,129 +254,6 @@ export default function Contact({ mailEnabled }: { mailEnabled: boolean }) {
         ))}
         <a href="/resume.pdf">Résumé ↗</a>
       </div>
-      {open && (
-        <Dialog title="Write to Shivani" close={() => show(false)}>
-          <h3>Write to me</h3>
-          <form onSubmit={onSubmit} noValidate className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="contact-first" className={labelClass}>
-                  First Name
-                </label>
-                <input
-                  id="contact-first"
-                  name="firstName"
-                  type="text"
-                  autoComplete="given-name"
-                  maxLength={60}
-                  value={values.firstName}
-                  onChange={onChange('firstName')}
-                  disabled={sending}
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label htmlFor="contact-last" className={labelClass}>
-                  Last Name
-                </label>
-                <input
-                  id="contact-last"
-                  name="lastName"
-                  type="text"
-                  autoComplete="family-name"
-                  maxLength={60}
-                  value={values.lastName}
-                  onChange={onChange('lastName')}
-                  disabled={sending}
-                  className={inputClass}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="contact-email" className={labelClass}>
-                Email <span aria-hidden="true">*</span>
-              </label>
-              <input
-                id="contact-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                maxLength={120}
-                required
-                value={values.email}
-                onChange={onChange('email')}
-                onBlur={onBlur('email')}
-                disabled={sending}
-                aria-invalid={Boolean(showError('email'))}
-                aria-describedby={
-                  showError('email') ? 'contact-email-error' : undefined
-                }
-                className={inputClass}
-              />
-              {showError('email') && (
-                <p
-                  id="contact-email-error"
-                  role="alert"
-                  className="text-ink mt-1.5 text-xs font-medium"
-                >
-                  {showError('email')}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="contact-message" className={labelClass}>
-                Message <span aria-hidden="true">*</span>
-              </label>
-              <textarea
-                id="contact-message"
-                name="message"
-                rows={6}
-                maxLength={MESSAGE_MAX}
-                required
-                value={values.message}
-                onChange={onChange('message')}
-                onBlur={onBlur('message')}
-                disabled={sending}
-                aria-invalid={Boolean(showError('message'))}
-                aria-describedby={
-                  showError('message') ? 'contact-message-error' : undefined
-                }
-                className={`${inputClass} resize-y`}
-              />
-              <div className="mt-1.5 flex justify-between gap-4">
-                <p
-                  id="contact-message-error"
-                  role={showError('message') ? 'alert' : undefined}
-                  className="text-ink text-xs font-medium"
-                >
-                  {showError('message')}
-                </p>
-                <p className="text-muted text-xs">
-                  {values.message.length}/{MESSAGE_MAX}
-                </p>
-              </div>
-            </div>
-
-            {notice && <p role="status">{notice}</p>}
-            <div className="flex justify-end">
-              <button
-                className="btn primary"
-                type="submit"
-                disabled={sending}
-                aria-busy={sending}
-              >
-                {sending
-                  ? 'Sending…'
-                  : mailEnabled
-                    ? 'Send message'
-                    : 'Open email draft'}
-              </button>
-            </div>
-          </form>
-        </Dialog>
-      )}
     </>
   );
 }

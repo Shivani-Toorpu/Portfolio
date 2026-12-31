@@ -72,12 +72,10 @@ export default function Leisure() {
         kind="game"
         label="Games"
         items={games}
-        initial={0}
         icon={<Gamepad2 size={17} aria-hidden="true" />}
       />
       <div className="writing">
         <small>Hobbies</small>
-        <h3>Journaling</h3>
         <Image
           className="notebook"
           src="/images/plum-journal.png"

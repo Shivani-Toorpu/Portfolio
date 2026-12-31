@@ -11,17 +11,10 @@ type Props = {
   label: string;
   icon: ReactNode;
   items: Card[];
-  initial?: number;
 };
 
-export default function CardFan({
-  kind,
-  label,
-  icon,
-  items,
-  initial = items.length - 1,
-}: Props) {
-  const [selected, select] = useState(initial);
+export default function CardFan({ kind, label, icon, items }: Props) {
+  const [selected, select] = useState(items.length - 1);
   const reduce = useReducedMotion();
   const active = items[selected];
   return (
@@ -29,26 +22,25 @@ export default function CardFan({
       <small>
         {icon}
         {label}
+        {active.href && (
+          <a
+            href={active.href}
+            aria-label={`Visit ${active.title}`}
+            className="ml-auto grid size-8 place-items-center text-lg"
+          >
+            ↗
+          </a>
+        )}
       </small>
-      <div className="fan-title" aria-live="polite">
-        <h3>
-          {active.href ? (
-            <a href={active.href}>{active.title} ↗</a>
-          ) : (
-            active.title
-          )}
-        </h3>
-        {active.author && <span className="author">{active.author}</span>}
-      </div>
       <div className="posters">
-        {items.map(({ title, src, art }, i) => {
+        {items.map(({ title, author, src, art }, i) => {
           const offset = i / Math.max(1, items.length - 1) - 0.5;
           const angle = offset * 46;
           return (
             <motion.button
               key={title}
               type="button"
-              aria-label={title}
+              aria-label={author ? title + ' by ' + author : title}
               aria-pressed={selected === i}
               onClick={() => select(i)}
               initial={false}

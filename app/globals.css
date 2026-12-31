@@ -517,110 +517,8 @@ body {
   background: url(/stars.svg) repeat;
   background-size: 850px;
 }
-.orbit {
-  position: absolute;
-  translate: -50% -50%;
-  aspect-ratio: 1;
-  transform: rotate(-25deg);
-  transition: translate 1s ease-out;
-  animation: drift 10s ease-in-out infinite alternate;
-}
-@keyframes drift {
-  to {
-    transform: translateY(-14px) rotate(-19deg);
-  }
-}
-.planet {
-  position: absolute;
-  inset: 24%;
-  border-radius: 50%;
-  background: linear-gradient(
-    #e7f9ff,
-    #74b3ff 12%,
-    #7769ee 33%,
-    #b98bff 47%,
-    #5844ac 58%,
-    #222563 75%,
-    #101133
-  );
-  box-shadow:
-    0 0 60px #736cff69,
-    0 0 140px #4f34e159,
-    0 -3px 15px #a8cfff;
-}
-.planet:before,
-.planet:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-.planet:before {
-  background: url(/clouds.svg) center/cover;
-  mix-blend-mode: overlay;
-}
-.planet:after {
-  background: radial-gradient(
-    circle at 35% 1%,
-    transparent 10%,
-    #0f0b3d33 33%,
-    #060723db 68%,
-    #05061a 92%
-  );
-  box-shadow:
-    inset 4px 5px 10px #e1faff9c,
-    inset -2px -2px 6px #986bff94;
-}
-.orbit:nth-child(odd):before,
-.planet i {
-  content: '';
-  position: absolute;
-  inset: 38% 0;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse closest-side,
-    transparent 55%,
-    #7a64ec59 59%,
-    #d9deffad 62%,
-    #896ef489 63%,
-    transparent 64%,
-    #9284fe91 66%,
-    #cfb2ffb0 70%,
-    #f5eaff 72%,
-    #a985ff 73%,
-    #5945c4a6 76%,
-    transparent 77% 78%,
-    #aff4ffba 79%,
-    transparent 80%,
-    #9273ff60 82%,
-    transparent 87%,
-    #a1a9ff8a 88%,
-    transparent 89% 95%,
-    #a3b3ff8a 96%,
-    transparent 97%
-  );
-  filter: drop-shadow(0 0 9px #8570ff);
-}
-.planet i {
-  inset: 26.92% -46.15%;
-  clip-path: inset(50% 0 0);
-  z-index: 1;
-}
 body {
   position: relative;
-}
-.planet-layer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.87;
-}
-.planet-layer > div {
-  position: absolute;
-  inset: 0;
-  transition: translate 1s ease-out;
 }
 .bio {
   grid-template-columns: 1.65fr 1fr;
@@ -719,15 +617,5 @@ cite {
 
   .bento > * {
     padding: 26px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .orbit {
-    animation: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .planet-layer > div {
-    translate: none !important;
   }
 }

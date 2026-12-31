@@ -609,7 +609,6 @@ details p {
 .legend span {
   width: 13px;
 }
-.author,
 .clock {
   font: 12px var(--mono);
   color: #efdcfc;
@@ -629,7 +628,7 @@ details p {
   position: relative;
   text-align: center;
   isolation: isolate;
-  padding: 130px 0 160px;
+  padding: 130px 0 64px;
 }
 #contact h2 {
   font-size: clamp(48px, 7vw, 110px);
@@ -638,28 +637,17 @@ details p {
 #contact > p {
   margin: auto;
 }
-#contact:before {
-  position: absolute;
-  content: '';
-  bottom: 0;
-  left: 50%;
-  translate: -50%;
-  height: 110px;
-  width: 100%;
-  border-radius: 100% 100% 0 0;
-  border-top: 2px solid #dabaff;
-  box-shadow:
-    0 -13px 50px #7c53fd7d,
-    0 -2px 14px #9eb5ff;
-  mask-image: linear-gradient(90deg, transparent, #000 35% 65%, transparent);
-  background: linear-gradient(#312559, #070916);
-  z-index: -1;
-}
-#contact dialog {
+#contact form {
+  max-width: 560px;
+  margin: 36px auto;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  background: #10111ee6;
   text-align: left;
 }
-#contact dialog h3 {
-  margin-bottom: 30px;
+#contact form :is(input, textarea) {
+  font-size: 16px;
 }
 
 @media (max-width: 1000px) {
@@ -852,13 +840,7 @@ details p {
     font-size: 11px;
   }
   #contact {
-    padding: 85px 0 130px;
-  }
-  #contact:before {
-    height: 72px;
-  }
-  #contact .actions {
-    flex-wrap: wrap;
+    padding: 85px 0 48px;
   }
   #contact .links {
     gap: 16px;
@@ -896,11 +878,6 @@ section > small,
   text-shadow:
     0 1px 5px #050611,
     0 0 10px #050611;
-}
-@media (max-width: 540px) {
-  .planet-layer {
-    opacity: 0.81;
-  }
 }
 .heat:focus-within [data-current] {
   outline: 2px solid white;
@@ -1253,14 +1230,10 @@ section > small,
   background: radial-gradient(at 15% 55%, #374f79, transparent 67%), #12172b;
 }
 .collection small {
+  min-height: 32px;
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.fan-title {
-  font-size: clamp(22px, 2.1vw, 32px);
-  min-height: 3.9em;
-  text-wrap: balance;
 }
 .posters {
   position: relative;
