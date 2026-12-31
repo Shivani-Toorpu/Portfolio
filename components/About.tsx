@@ -53,20 +53,6 @@ export default function About() {
           Along the <em>way.</em>
         </h2>
         <div className="timeline">
-          <details>
-            <summary>
-              <small>May 2026</small>
-              <h3>Graduated in computer science</h3>
-            </summary>
-            <p>{education.degree} · CGPA 8.69 / 10</p>
-          </details>
-          <details>
-            <summary>
-              <small>2025</small>
-              <h3>Published research on FakeBuster</h3>
-            </summary>
-            <Links items={publication.links} />
-          </details>
           <details open>
             <summary>
               <Image width={44} height={44} src={experience.logo} alt="" />

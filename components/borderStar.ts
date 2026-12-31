@@ -10,33 +10,39 @@ const surfaces = [
   '#contact form',
   'input',
   'textarea',
-  'a',
-  'button:not(.preview)',
-  'summary',
+  '.btn',
+  '.switch',
+  '.posters button',
 ].join(',');
 
 const svgNS = 'http://www.w3.org/2000/svg';
 
-// Two sparks split at the entry point and meet on the opposite border.
 export function watchBorders(reduce: MediaQueryList) {
   const track = document.createElementNS(svgNS, 'svg');
   track.classList.add('border-track');
   track.setAttribute('aria-hidden', 'true');
-  const sparks = [1, -1].map((direction) => {
-    const tail = document.createElementNS(svgNS, 'rect');
-    tail.setAttribute('width', '100%');
-    tail.setAttribute('height', '100%');
-    tail.setAttribute('fill', 'none');
-    tail.setAttribute('stroke', direction === 1 ? '#a4eaff' : '#d0adff');
-    tail.setAttribute('stroke-width', '1.5');
-    tail.setAttribute('stroke-linecap', 'round');
-    const star = document.createElementNS(svgNS, 'path');
-    star.setAttribute('fill', 'white');
-    star.setAttribute('d', 'M0 -7 Q1 -1 6 0 Q1 1 0 7 Q-1 1 -6 0 Q-1 -1 0 -7');
-    track.append(tail, star);
-    return { direction, tail, star };
-  });
-  const outline = sparks[0].tail;
+  const gradient = document.createElementNS(svgNS, 'linearGradient');
+  gradient.id = 'border-trail';
+  gradient.setAttribute('gradientUnits', 'userSpaceOnUse');
+  for (const [offset, color, opacity] of [
+    ['0%', '#bca4ff', '0'],
+    ['55%', '#bca4ff', '0.65'],
+    ['100%', '#ffffff', '1'],
+  ]) {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    stop.setAttribute('stop-opacity', opacity);
+    gradient.append(stop);
+  }
+  const outline = document.createElementNS(svgNS, 'rect');
+  outline.setAttribute('width', '100%');
+  outline.setAttribute('height', '100%');
+  outline.setAttribute('fill', 'none');
+  outline.setAttribute('stroke', 'url(#border-trail)');
+  outline.setAttribute('stroke-width', '1.8');
+  outline.setAttribute('stroke-linecap', 'round');
+  track.append(gradient, outline);
   let frame = 0;
 
   function stop() {
@@ -68,10 +74,8 @@ export function watchBorders(reduce: MediaQueryList) {
     const radius = corner.endsWith('%')
       ? corner
       : Math.min(parseFloat(corner), width / 2, height / 2) + 'px';
-    for (const { tail } of sparks) {
-      tail.style.rx = radius;
-      tail.style.ry = radius;
-    }
+    outline.style.rx = radius;
+    outline.style.ry = radius;
     (target.closest('dialog') ?? document.body).append(track);
     const length = outline.getTotalLength();
     if (!length) return stop();
@@ -92,7 +96,7 @@ export function watchBorders(reduce: MediaQueryList) {
       }
     }
 
-    const duration = Math.min(1300, 550 + length * 0.36);
+    const duration = Math.min(2200, 650 + length * 0.55);
     const began = performance.now();
     function follow(now: number) {
       const t = Math.min(1, (now - began) / duration);
@@ -102,24 +106,21 @@ export function watchBorders(reduce: MediaQueryList) {
       const top = bounds.top + (bounds.height - height) / 2;
       track.style.transform =
         'translate(' + left + 'px,' + top + 'px) rotate(' + angle + 'rad)';
-      const progress = Math.min(1, t / 0.84);
-      const fade = Math.min(1, (1 - t) / 0.16);
-      const distance = length * 0.5 * (1 - (1 - progress) ** 1.35);
-      const trail = Math.min(78, length * 0.11, distance) * fade;
-      track.style.opacity = String(fade);
-      for (const { direction, tail, star } of sparks) {
-        const head = (length + start + direction * distance) % length;
-        const point = outline.getPointAtLength(head);
-        tail.style.strokeDasharray = trail + ' ' + (length - trail);
-        tail.style.strokeDashoffset = String(
-          (direction === 1 ? trail : 0) - head
-        );
-        const size = 0.75 + 0.65 * (1 - Math.min(1, Math.abs(t - 0.84) / 0.12));
-        star.setAttribute(
-          'transform',
-          'translate(' + point.x + ' ' + point.y + ') scale(' + size + ')'
-        );
-      }
+      // Follow the rounded perimeter for one lap, then let the tail catch up.
+      const trail = Math.min(170, length * 0.2);
+      const travel = (length + trail) * t;
+      const head = Math.min(length, travel);
+      const end = Math.max(0, travel - trail);
+      const from = outline.getPointAtLength((start + end) % length);
+      const to = outline.getPointAtLength((start + head) % length);
+      gradient.setAttribute('x1', String(from.x));
+      gradient.setAttribute('y1', String(from.y));
+      gradient.setAttribute('x2', String(to.x));
+      gradient.setAttribute('y2', String(to.y));
+      const visible = head - end;
+      outline.style.strokeDasharray = visible + ' ' + (length - visible);
+      outline.style.strokeDashoffset = String(-start - end);
+      track.style.opacity = String(Math.min(1, visible / 16));
       frame = requestAnimationFrame(follow);
     }
     follow(began);
