@@ -38,6 +38,15 @@ export default function Space() {
     const disc = galaxy(),
       reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const tau = 2 * Math.PI;
+    // Keep the same sky through scrolling, resizing and every full turn.
+    const phase = Math.random() * tau;
+    const galaxies = Array.from({ length: 10 }, (_, i) => ({
+      longitude: phase + ((i + Math.random() * 0.65) * tau) / 10,
+      latitude: Math.asin(Math.random() - 0.5),
+      tilt: (Math.random() - 0.5) * 1.6,
+      scale: 0.64 + Math.random() * 0.42,
+      opacity: 0.22 + Math.random() * 0.2,
+    }));
     const stars = Array.from({ length: 3100 }, () => ({
       longitude: Math.random() * tau,
       latitude: Math.asin(Math.random() * 2 - 1),
@@ -80,21 +89,20 @@ export default function Space() {
       const focal = w / (2 * halfWidth);
       const vertical = h / (2 * halfWidth);
       const wrap = (angle: number) => angle - tau * Math.round(angle / tau);
-      for (let i = 0; i < 10; i++) {
-        const angle = wrap(((i - 0.5) * tau) / 10 - heading);
+      for (const galaxy of galaxies) {
+        const angle = wrap(galaxy.longitude - heading);
         if (Math.abs(angle) > 1.05) continue;
         const depth = Math.cos(angle);
-        const latitude = (i % 2 ? -0.32 : 0.41) + 0.13 * Math.sin(i * 4);
         ctx.save();
         ctx.translate(
           w / 2 + focal * Math.tan(angle),
-          h / 2 + (vertical * Math.tan(latitude - pitch)) / depth
+          h / 2 + (vertical * Math.tan(galaxy.latitude - pitch)) / depth
         );
-        ctx.rotate(i % 2 ? -0.54 : 0.42);
+        ctx.rotate(galaxy.tilt);
         ctx.scale(1, 0.43);
-        ctx.rotate(t * 0.000014 + i);
-        ctx.globalAlpha = i % 2 ? 0.44 : 0.27;
-        const size = Math.min(w * 0.62, 730) / depth;
+        ctx.rotate(t * 0.000014 + galaxy.longitude);
+        ctx.globalAlpha = galaxy.opacity;
+        const size = (Math.min(w * 0.62, 730) * galaxy.scale) / depth;
         ctx.drawImage(disc, -size / 2, -size / 2, size, size);
         ctx.restore();
       }

@@ -958,9 +958,29 @@ section > small,
   width: 8cqw;
   height: 8cqw;
   filter: drop-shadow(0 1px 6px #080821);
-}
-.spin svg {
   transform: rotateY(calc(0deg - var(--yaw))) rotateX(calc(0deg - var(--pitch)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: toolkit-turn 36s linear infinite;
+  }
+  .spin svg {
+    animation: toolkit-face 36s linear infinite;
+  }
+  .globe[data-dragging] :is(.spin, .spin svg) {
+    animation-play-state: paused;
+  }
+}
+@keyframes toolkit-turn {
+  to {
+    transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) + 360deg));
+  }
+}
+@keyframes toolkit-face {
+  to {
+    transform: rotateY(calc(-360deg - var(--yaw)))
+      rotateX(calc(0deg - var(--pitch)));
+  }
 }
 .globe[data-dragging] {
   cursor: grabbing;
@@ -1353,39 +1373,6 @@ footer {
   left: 0;
   pointer-events: none;
   z-index: 1000;
-}
-.border-track::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 11px;
-  height: 11px;
-  background: white;
-  clip-path: polygon(
-    50% 0,
-    62% 37%,
-    100% 50%,
-    62% 63%,
-    50% 100%,
-    38% 63%,
-    0 50%,
-    38% 37%
-  );
-  offset-path: border-box;
-  offset-rotate: 0deg;
-  animation: border-lap var(--lap) linear both;
-}
-@keyframes border-lap {
-  0% {
-    offset-distance: 0%;
-    opacity: 0;
-  }
-  5%,
-  95% {
-    opacity: 1;
-  }
-  100% {
-    offset-distance: 100%;
-    opacity: 0;
-  }
+  overflow: visible;
+  filter: drop-shadow(0 0 3px #b6baff);
 }

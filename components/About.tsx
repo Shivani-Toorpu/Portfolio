@@ -1,4 +1,3 @@
-import Credential from './Credential';
 import Activity from './Activity';
 import Leisure from './Leisure';
 import BentoExtras from './BentoExtras';
@@ -21,7 +20,7 @@ function Links({ items }: { items: { href: string; label: string }[] }) {
   );
 }
 export default function About() {
-  const { publication, education, experience, certifications } = about;
+  const { publication, education, experience } = about;
   return (
     <>
       <section id="research">
@@ -106,14 +105,6 @@ export default function About() {
           </details>
         </div>
         <Skills />
-        <div className="credentials">
-          <h3>Certifications</h3>
-          <ul>
-            {certifications.map((certificate) => (
-              <Credential key={certificate.href} {...certificate} />
-            ))}
-          </ul>
-        </div>
       </section>
       <Activity />
       <section id="beyond">
