@@ -197,26 +197,15 @@
 .workgrid article:first-child .screen {
   width: 79%;
 }
+#ai-github-repo-assistant .screen {
+  transform: translateY(3%);
+}
 .workgrid article:nth-child(even) .screen {
   transform: translateY(3%) rotateX(var(--lift, 5deg))
     rotateY(var(--lean, 10deg)) rotateZ(2deg);
 }
 .workgrid #Healthcare-Booking-System .screen {
   width: 66%;
-  margin-right: 10%;
-}
-.screen .mobile-view {
-  position: absolute;
-  width: 32%;
-  right: -18%;
-  bottom: -5%;
-  border: 1.15cqw solid #181b30;
-  border-radius: 4cqw;
-  transform: translateZ(25px) rotateY(12deg) rotateZ(5deg);
-  box-shadow:
-    0 0 0 1px #cccde2,
-    0 4px 1px #222438,
-    -6px 12px 18px #0d102663;
 }
 .lifted-ui {
   position: absolute;
@@ -259,40 +248,7 @@
   stroke-dasharray: none;
   filter: drop-shadow(0 0 6px var(--accent));
 }
-.sort-graph {
-  position: absolute;
-  display: flex;
-  align-items: end;
-  gap: 1cqw;
-  right: -6%;
-  bottom: -6%;
-  width: 29%;
-  height: 30%;
-  padding: 2cqw;
-  border-radius: 2cqw;
-  background: #161628ed;
-  border: 1px solid #ffddaa80;
-  box-shadow: 0 5px 18px #0b081961;
-  transform: translateZ(18px);
-}
-.sort-graph i {
-  flex: 1;
-  height: 100%;
-  border-radius: 2px;
-  background: linear-gradient(#fff1ce, var(--accent));
-  transform: scaleY(var(--before));
-  transform-origin: bottom;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .preview:is(:hover, :focus-visible) .sort-graph i {
-    animation: compare-bars 1.7s ease-in-out both;
-  }
-  @keyframes compare-bars {
-    60%,
-    100% {
-      transform: scaleY(var(--after));
-    }
-  }
   .preview:hover .screen {
     scale: 1.035;
     transition:
@@ -303,9 +259,7 @@
 .worklist .screen {
   width: 100%;
 }
-.worklist .screen .mobile-view,
-.worklist .screen .lifted-ui,
-.worklist .sort-graph {
+.worklist .screen .lifted-ui {
   display: none;
 }
 @media (max-width: 850px) {

@@ -102,7 +102,7 @@ export default function Projects() {
                   height={800}
                   sizes="(max-width:700px) 90vw, 50vw"
                 />
-                {(i === 0 || i === 3) && (
+                {project.repo === 'FakeBuster' && (
                   <span className="lifted-ui" aria-hidden="true">
                     <Image
                       src={project.preview}
@@ -111,31 +111,6 @@ export default function Projects() {
                       sizes="(max-width:700px) 90vw, 50vw"
                       alt=""
                     />
-                  </span>
-                )}
-                {i === 2 && (
-                  <Image
-                    className="mobile-view"
-                    src="/images/health-mobile.jpg"
-                    width={390}
-                    height={844}
-                    sizes="110px"
-                    alt=""
-                  />
-                )}
-                {i === 4 && (
-                  <span className="sort-graph" aria-hidden="true">
-                    {[5, 2, 6, 3, 4, 1, 7].map((height, n) => (
-                      <i
-                        key={n}
-                        style={
-                          {
-                            '--before': height / 7,
-                            '--after': (n + 1) / 7,
-                          } as CSSProperties
-                        }
-                      />
-                    ))}
                   </span>
                 )}
               </span>
